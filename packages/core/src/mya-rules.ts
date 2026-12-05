@@ -1,0 +1,111 @@
+/**
+ * Reglas MYA Core 1.4 · canon MYA v5 (02/12/2026).
+ * Única fuente de verdad de tarifas, salud, verificación y seguridad eléctrica.
+ * Si un documento dice otra cosa, manda este archivo (y hay que avisar de la diferencia).
+ */
+export const REGLAS = {
+  "version": "MYA Core 1.4 · canon v5 (02/12/2026)",
+  "moneda": {
+    "codigo": "EUR",
+    "iva": 0.21,
+    "margen_piezas": 0.3,
+    "redondeo": "half-up al céntimo"
+  },
+  "mano_de_obra": {
+    "tarifa_vigente_eur_h": 45,
+    "tarifas_no_vigentes_eur_h": [
+      55,
+      70
+    ],
+    "nota": "45 €/h sin IVA según el cartel legal del taller (RD 1457/1986). 55 €/h documentada pero no aplicable hasta que figure en el cartel."
+  },
+  "gamas": {
+    "eco": {
+      "nombre": "Eco-Friendly",
+      "descripcion": "Reacondicionado, solo piezas no críticas"
+    },
+    "standard": {
+      "nombre": "Standard",
+      "descripcion": "OEM / Bosch, Hella, Beru…"
+    },
+    "premium": {
+      "nombre": "Premium",
+      "descripcion": "Original con garantía ampliada"
+    }
+  },
+  "sistemas_criticos_sin_eco": [
+    "Frenos",
+    "Dirección",
+    "Airbag",
+    "Inmovilizador"
+  ],
+  "advertencias_transparentes": [
+    "Al desmontar pueden aparecer trabajos adicionales no visibles en la diagnosis.",
+    "Cualquier adicional se avisa con foto y precio antes de hacerlo; no se ejecuta sin tu aprobación."
+  ],
+  "salud": {
+    "modelo": "MYA-HS v1",
+    "base": 100,
+    "minimo": 5,
+    "pesos": {
+      "seguridad": 15,
+      "motor": 10,
+      "otro": 5
+    },
+    "factor_estado": {
+      "activo": 1,
+      "intermitente": 0.5,
+      "historico": 0
+    },
+    "max_codigos_por_subsistema": 3,
+    "tope_no_arranca": 39,
+    "tope_fallo_seguridad_activo": 69,
+    "semaforo": {
+      "verde_desde": 70,
+      "ambar_desde": 40
+    },
+    "objetivo_tras_reparar": 85
+  },
+  "jerarquia_sistemas": [
+    "Inmovilizador",
+    "Turbo",
+    "Escape",
+    "Combustible",
+    "Inyección",
+    "Encendido",
+    "Admisión",
+    "Refrigeración",
+    "Batería",
+    "Frenos",
+    "Airbag",
+    "Dirección",
+    "Transmisión",
+    "Carrocería",
+    "Red CAN"
+  ],
+  "categoria_por_sistema": {
+    "Frenos": "seguridad",
+    "Airbag": "seguridad",
+    "Dirección": "seguridad",
+    "Turbo": "motor",
+    "Escape": "motor",
+    "Combustible": "motor",
+    "Inyección": "motor",
+    "Encendido": "motor",
+    "Admisión": "motor",
+    "Refrigeración": "motor"
+  },
+  "verificacion": {
+    "fotos_obligatorias": 6,
+    "requiere_informe_launch_pre": true,
+    "requiere_informe_launch_post": true
+  },
+  "seguridad_electrica": {
+    "reposo_min_v": 12.5,
+    "reposo_max_v": 13.5,
+    "marcha_max_v": 14.8,
+    "sobretension_regulador_v": 18
+  }
+} as const;
+
+export type Reglas = typeof REGLAS;

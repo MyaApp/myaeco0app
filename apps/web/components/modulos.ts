@@ -1,0 +1,28 @@
+import type { Modulo } from '@mya/core';
+
+/** Qué muestra cada módulo en el panel y si ya tiene pantalla. */
+export const MODULOS: Record<Modulo, { titulo: string; descripcion: string; ruta?: string }> = {
+  vehiculos: { titulo: 'Vehículos', descripcion: 'Expedientes, historial e informe único de la flota.' },
+  diagnosis: {
+    titulo: 'Diagnosis y salud',
+    descripcion: 'DTC del informe Launch → Score de Salud MYA-HS v1 con semáforo.',
+    ruta: '/herramientas/salud',
+  },
+  ordenes: { titulo: 'Órdenes de trabajo', descripcion: 'Tareas, responsables y estado de cada OT.' },
+  presupuestos: {
+    titulo: 'Presupuestos',
+    descripcion: '45 €/h, piezas a coste + 30 %, IVA 21 % y advertencias transparentes.',
+    ruta: '/herramientas/presupuesto',
+  },
+  cerrar_reparacion: { titulo: 'Cierre y verificación', descripcion: 'Launch antes y después + 6 fotos obligatorias.' },
+  informe_80: { titulo: 'Informe de 80 vehículos', descripcion: 'Informe único con los 165 informes Launch.' },
+  documentos: { titulo: 'Documentos', descripcion: 'Los 8 documentos editables de la empresa.' },
+  registro_vin: { titulo: 'Registro VIN', descripcion: 'Alta de vehículos con validación del VIN.' },
+  finanzas: { titulo: 'Finanzas', descripcion: 'Facturación, cobros y previsión.' },
+  cap_table: { titulo: 'Sociedad', descripcion: 'Participaciones, plan de trabajadores y plazos.' },
+  meha: { titulo: 'MEHA (privado)', descripcion: 'I+D confidencial hasta el depósito de la patente.' },
+  compliance: { titulo: 'Compliance', descripcion: 'Plazos legales, subvenciones y DEHú.' },
+  mis_vehiculos: { titulo: 'Mis vehículos', descripcion: 'Salud, presupuestos y avisos de mantenimiento.' },
+  flota: { titulo: 'Mi flota', descripcion: 'Estado de los vehículos de tu organización.' },
+  asistente: { titulo: 'MYAasistente', descripcion: 'Pregunta por voz o texto en cualquier momento.' },
+};

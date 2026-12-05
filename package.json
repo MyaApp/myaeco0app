@@ -1,0 +1,20 @@
+{
+  "name": "myaeco0app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fusión App MYA — app única del ecosistema MYAeco0mission (Taller Pro, ERP, CRM, MyaApp)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @mya/core && npm run build -w @mya/api && npm run build -w @mya/web",
+    "test": "npm run test -w @mya/core",
+    "dev:api": "npm run dev -w @mya/api",
+    "dev:web": "npm run dev -w @mya/web",
+    "db:up": "docker compose up -d db"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
