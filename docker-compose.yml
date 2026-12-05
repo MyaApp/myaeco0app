@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mya
+      POSTGRES_USER: mya
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mya_local}
+    ports:
+      - "5432:5432"
+    volumes:
+      - mya_datos:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  mya_datos:

@@ -1,0 +1,23 @@
+{
+  "name": "@mya/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MYA Core — reglas del canon MYA v5: tarifas, presupuestos, salud MYA-HS v1, perfiles y verificación",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^5.1.0"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

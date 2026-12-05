@@ -1,0 +1,120 @@
+/* Marca MYA · canon v5 — tokens de las 8 diapositivas de la presentación */
+:root {
+  --mya-fondo: #040911;
+  --mya-fondo-2: #07111b;
+  --mya-panel: #0b1824;
+  --mya-panel-2: #10222f;
+  --mya-linea: #172b3b;
+  --mya-linea-2: #22405a;
+  --mya-texto: #f2f5f7;
+  --mya-texto-2: #d5dde3;
+  --mya-apagado: #8d9ca8;
+  --mya-verde: #3fd26a;
+  --mya-menta: #3ecf8e;
+  --mya-lima: #a6e22e;
+  --mya-azul: #1e9be0;
+  --mya-rojo: #e5484d;
+  --mya-ambar: #f5b83d;
+
+  --f-titular: 'Oswald', 'Arial Narrow', sans-serif;
+  --f-texto: 'Barlow', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--mya-fondo);
+  color: var(--mya-texto);
+  font-family: var(--f-texto);
+  font-size: 16px;
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 {
+  font-family: var(--f-titular);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  margin: 0 0 0.4em;
+}
+.mono { font-family: var(--f-mono); }
+
+/* Estructura */
+.cabecera {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--mya-linea);
+  background: var(--mya-fondo-2);
+  position: sticky; top: 0; z-index: 10;
+}
+.marca { display: flex; align-items: center; gap: 0.6rem; }
+.marca img { height: 36px; width: auto; }
+.marca-texto { font-family: var(--f-titular); text-transform: uppercase; letter-spacing: 0.04em; }
+.marca-texto b { color: var(--mya-azul); font-weight: 500; }
+.contenido { max-width: 1100px; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+.subtitulo { color: var(--mya-verde); font-weight: 600; margin: 0 0 1.5rem; }
+.barra-verde { height: 4px; background: var(--mya-verde); border-radius: 2px; width: 72px; margin: 0.5rem 0 1.25rem; }
+
+/* Rejillas y tarjetas */
+.rejilla { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.tarjeta {
+  background: var(--mya-panel);
+  border: 1px solid var(--mya-linea);
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+  display: block;
+  transition: border-color 0.15s, transform 0.15s;
+}
+a.tarjeta:hover, a.tarjeta:focus-visible { border-color: var(--mya-verde); transform: translateY(-2px); outline: none; }
+.tarjeta h3 { font-size: 1.15rem; }
+.tarjeta p { color: var(--mya-texto-2); margin: 0; font-size: 0.95rem; }
+.etiqueta {
+  display: inline-block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--mya-apagado); border: 1px solid var(--mya-linea-2); border-radius: 999px;
+  padding: 0.1rem 0.55rem; margin-bottom: 0.6rem;
+}
+.etiqueta.activa { color: var(--mya-verde); border-color: var(--mya-verde); }
+
+/* Lista con círculos verdes (estilo diapositiva) */
+.lista-mya { list-style: none; padding: 0; margin: 0; }
+.lista-mya li { position: relative; padding-left: 1.6rem; margin: 0.45rem 0; color: var(--mya-texto-2); }
+.lista-mya li::before {
+  content: ''; position: absolute; left: 0; top: 0.4em; width: 0.8em; height: 0.8em;
+  border-radius: 50%; border: 2px solid var(--mya-verde);
+}
+
+/* Formularios */
+label { display: block; font-size: 0.85rem; color: var(--mya-apagado); margin-bottom: 0.25rem; }
+input, select {
+  width: 100%; background: var(--mya-fondo-2); color: var(--mya-texto);
+  border: 1px solid var(--mya-linea-2); border-radius: 10px; padding: 0.6rem 0.7rem;
+  font: inherit; min-height: 44px;
+}
+input:focus, select:focus { outline: 2px solid var(--mya-azul); outline-offset: 1px; }
+.fila { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: end; margin-bottom: 0.6rem; }
+.boton {
+  background: var(--mya-menta); color: #04110a; border: 0; border-radius: 10px;
+  padding: 0.65rem 1.1rem; font: 600 0.95rem var(--f-texto); cursor: pointer; min-height: 44px;
+}
+.boton.secundario { background: transparent; color: var(--mya-texto); border: 1px solid var(--mya-linea-2); }
+.boton-quitar { background: transparent; border: 1px solid var(--mya-linea-2); color: var(--mya-apagado); border-radius: 10px; min-height: 44px; cursor: pointer; }
+
+/* Semáforo y avisos */
+.marcador { font-family: var(--f-titular); font-size: 4rem; line-height: 1; }
+.verde { color: var(--mya-verde); }
+.ambar { color: var(--mya-ambar); }
+.rojo { color: var(--mya-rojo); }
+.aviso { border-left: 4px solid var(--mya-ambar); background: var(--mya-panel-2); padding: 0.6rem 0.8rem; border-radius: 6px; margin: 0.4rem 0; }
+.aviso.error { border-color: var(--mya-rojo); }
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tabla td, .tabla th { padding: 0.45rem 0.3rem; border-bottom: 1px solid var(--mya-linea); text-align: left; }
+.tabla td.num, .tabla th.num { text-align: right; font-family: var(--f-mono); }
+.total { font-family: var(--f-mono); font-size: 1.4rem; color: var(--mya-verde); }
+
+@media print {
+  body { background: #fff; color: #111; }
+  .tarjeta { background: #fff; border-color: #ccc; }
+  .cabecera { position: static; background: #fff; }
+}
