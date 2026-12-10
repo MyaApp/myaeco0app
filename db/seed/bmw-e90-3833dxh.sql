@@ -1,7 +1,7 @@
 -- Generado desde datos/casos/bmw-e90-3833dxh.json. No editar a mano.
 BEGIN;
 INSERT INTO vehiculos (vin, matricula, marca, modelo, km) VALUES ('WBAVC31010VC43719', '3833 DXH', 'BMW', 'Serie 3 Berlina (E90) 320d', 443706) ON CONFLICT (vin) DO NOTHING;
-WITH inf AS (INSERT INTO informes_launch (vin, momento, equipo, km_informe, unidad_km, fecha) VALUES ('WBAVC31010VC43719', 'pre', 'Launch X-431 PRO (V51.66 / App V7.00.009)', 275707, 'millas', '2026-05-18T20:32:22') RETURNING id)
+WITH inf AS (INSERT INTO informes_launch (vin, vehiculo_vin, vehiculo_match, origen, momento, equipo, km_informe, unidad_km, fecha) VALUES ('WBAVC31010VC43719', 'WBAVC31010VC43719', 'ok', 'semilla', 'pre', 'Launch X-431 PRO (V51.66 / App V7.00.009)', 275707, 'millas', '2026-05-18T20:32:22') RETURNING id)
 INSERT INTO dtcs (informe_id, codigo, descripcion, ecu, sistema, sistema_confirmado, estado, estado_literal) VALUES
   ((SELECT id FROM inf), '5DF7', 'Sobretensión: regulador del alternador por encima de 18 V en marcha', 'DSC', 'Batería', false, 'sin_estado', NULL),
   ((SELECT id FROM inf), '4203', 'Mando de incandescencia (módulo Beru)', NULL, 'Encendido', false, 'sin_estado', NULL),

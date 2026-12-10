@@ -28,6 +28,8 @@ export interface DtcCaso extends DtcExpediente {
   ecu: string | null;
   descripcion: string;
   sistemaConfirmado: boolean;
+  /** Cómo se propuso el sistema (descripción, centralita, prefijo), si viene de un importador. */
+  reglaSistema?: string;
   estadoLiteral: string | null;
   fase: string;
 }
@@ -94,4 +96,13 @@ export const CASOS: Caso[] = [bmwE90 as Caso];
 
 export function casoPorVin(vin: string): Caso | undefined {
   return CASOS.find((c) => c.vehiculo.vin === vin.toUpperCase());
+}
+
+/** Lo mínimo que necesita la plantilla del técnico (vale para expedientes y para informes importados). */
+export interface CasoPlantilla {
+  vehiculo: { vin: string; matricula: string; marca: string; modelo: string; km?: number | null };
+  dtcs: DtcCaso[];
+  plantilla: SistemaPlantilla[];
+  fases: Fase[];
+  causaRaizSistemas?: string[];
 }
