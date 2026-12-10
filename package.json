@@ -12,7 +12,8 @@
     "test": "npm run test -w @mya/core",
     "dev:api": "npm run dev -w @mya/api",
     "dev:web": "npm run dev -w @mya/web",
-    "db:up": "docker compose up -d db"
+    "db:up": "docker compose up -d db",
+    "db:seed": "node db/seed/generar.mjs && for f in db/seed/*.sql; do docker compose exec -T db psql -U mya -d mya -v ON_ERROR_STOP=1 < $f; done"
   },
   "engines": {
     "node": ">=20"

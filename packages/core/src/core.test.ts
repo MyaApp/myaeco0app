@@ -5,6 +5,7 @@ import {
   calcularSalud,
   comprobarTension,
   comprobarVerificacion,
+  evaluarSaludExpediente,
   formatearEuros,
   multiplicar,
   puede,
@@ -144,5 +145,21 @@ describe('perfiles', () => {
     expect(puede('jefe', 'cap_table')).toBe(false);
     expect(puede('gestoria', 'diagnosis')).toBe(false);
     expect(puede('ceo', 'meha')).toBe(true);
+  });
+});
+
+describe('salud de un expediente con DTC sin estado', () => {
+  it('no calcula si falta el estado de algún DTC y dice cuáles', () => {
+    const r = evaluarSaludExpediente({
+      dtcs: [
+        { codigo: '9CB6', sistema: 'Carrocería', estado: 'activo' },
+        { codigo: '5DF7', sistema: 'Batería', estado: 'sin_estado' },
+      ],
+    });
+    expect(r).toMatchObject({ calculable: false, sinEstado: ['5DF7'] });
+  });
+  it('calcula normal si todos tienen estado', () => {
+    const r = evaluarSaludExpediente({ dtcs: [{ codigo: '9CB6', sistema: 'Carrocería', estado: 'activo' }] });
+    expect(r.calculable && r.resultado.puntuacion).toBe(95);
   });
 });

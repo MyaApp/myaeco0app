@@ -9,6 +9,8 @@ packages/core   MYA Core: reglas del canon v5 (tarifas, presupuestos, salud MYA-
 apps/api        API NestJS + PostgreSQL (puerto 4000, prefijo /api)
 apps/web        Web Next.js (puerto 3000) con selector de perfil y herramientas
 db/init         Esquema SQL que carga Docker la primera vez
+db/seed         Semillas SQL generadas desde datos/casos (node db/seed/generar.mjs)
+datos/casos     Expedientes reales en JSON (fuente: informes Launch y técnicos)
 ```
 
 Las reglas de negocio viven **solo** en `packages/core/src/mya-rules.ts`. La API y la web las importan; no se copian números a mano.
@@ -23,6 +25,7 @@ npm run build -w @mya/core
 npm run dev:api               # http://localhost:4000/api
 npm run dev:web               # http://localhost:3000
 npm test                      # tests de MYA Core
+npm run db:seed               # carga los expedientes de datos/casos en PostgreSQL
 ```
 
 Sin `DATABASE_URL` la API arranca igual y guarda los vehículos en memoria.
@@ -39,7 +42,8 @@ Sin `DATABASE_URL` la API arranca igual y guarda los vehículos en memoria.
 | Registro VIN con validación | ✅ API |
 | «Verificado» solo con Launch antes y después (mismo VIN) + 6 fotos | ✅ API |
 | Comprobación de tensión (12,5–13,5 V reposo, < 14,8 V marcha, > 18 V sobretensión) | ✅ Core |
-| Órdenes de trabajo, importador Launch, informe de 80 vehículos, Documentos, MYAasistente | 🔜 tablas creadas, pantallas pendientes |
+| Ficha técnica del vehículo: causa raíz en cascada, plan por fases con puertas, medidas de tensión, DTC por sistema, presupuesto y pendientes (primer caso: BMW E90 3833 DXH) | ✅ web |
+| Órdenes de trabajo en la API, importador Launch, informe de 80 vehículos, Documentos, MYAasistente | 🔜 tablas creadas, pantallas pendientes |
 
 ## Endpoints
 

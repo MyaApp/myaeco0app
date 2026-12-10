@@ -118,3 +118,52 @@ input:focus, select:focus { outline: 2px solid var(--mya-azul); outline-offset: 
   .tarjeta { background: #fff; border-color: #ccc; }
   .cabecera { position: static; background: #fff; }
 }
+
+/* ── Expediente de vehículo ───────────────────────────── */
+.seccion { margin: 2.2rem 0; }
+.seccion > h2 { font-size: 1.35rem; }
+.seccion > .subtitulo { margin-bottom: 1rem; }
+.dato-mono { font-family: var(--f-mono); color: var(--mya-texto); }
+.chip {
+  display: inline-block; font-family: var(--f-mono); font-size: 0.78rem; padding: 0.1rem 0.45rem;
+  border-radius: 6px; border: 1px solid var(--mya-linea-2); margin: 0.15rem 0.2rem 0 0; color: var(--mya-texto-2);
+}
+.chip.activo { border-color: var(--mya-rojo); color: var(--mya-rojo); }
+.chip.historico { color: var(--mya-apagado); }
+.chip.sin_estado { border-style: dashed; color: var(--mya-ambar); border-color: var(--mya-ambar); }
+.nota-ambar { color: var(--mya-ambar); font-size: 0.9rem; }
+
+/* Cascada de la avería */
+.cascada { display: grid; gap: 0.8rem; }
+.cascada-fila { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.flecha { text-align: center; color: var(--mya-apagado); font-size: 1.3rem; line-height: 1; }
+.nodo { background: var(--mya-panel); border: 1px solid var(--mya-linea); border-radius: 12px; padding: 0.8rem 0.9rem; display: block; }
+.nodo.origen { border-color: var(--mya-rojo); background: linear-gradient(180deg, rgba(229,72,77,0.12), var(--mya-panel)); }
+.nodo.via { border-color: var(--mya-ambar); }
+.nodo.independiente { border-style: dashed; }
+.nodo h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+.nodo .det { color: var(--mya-texto-2); font-size: 0.9rem; margin: 0 0 0.3rem; }
+.nodo .ubi { color: var(--mya-apagado); font-size: 0.82rem; margin: 0; }
+.nodo .ubi::before { content: '📍 '; }
+a.nodo:hover, a.nodo:focus-visible { border-color: var(--mya-verde); outline: none; }
+
+/* Plan por fases con puertas */
+.medidas { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; }
+.estado-tension { font-weight: 600; }
+.fase { background: var(--mya-panel); border: 1px solid var(--mya-linea); border-radius: 14px; margin: 0.8rem 0; scroll-margin-top: 80px; }
+.fase > summary { list-style: none; cursor: pointer; padding: 0.9rem 1rem; display: flex; gap: 0.8rem; align-items: center; min-height: 56px; }
+.fase > summary::-webkit-details-marker { display: none; }
+.fase .id { font-family: var(--f-mono); color: var(--mya-azul); min-width: 3.2rem; }
+.fase .tit { font-family: var(--f-titular); text-transform: uppercase; flex: 1; }
+.fase .cuerpo { padding: 0 1rem 1rem; border-top: 1px solid var(--mya-linea); }
+.fase.hecha { border-color: var(--mya-verde); }
+.fase.hecha .tit { color: var(--mya-verde); }
+.fase.bloqueada { opacity: 0.75; }
+.puerta { border-left: 4px solid var(--mya-ambar); background: rgba(245,184,61,0.08); padding: 0.5rem 0.7rem; border-radius: 6px; margin: 0.7rem 0; font-size: 0.92rem; }
+.criterio { border-left: 4px solid var(--mya-verde); background: rgba(63,210,106,0.08); padding: 0.5rem 0.7rem; border-radius: 6px; margin: 0.7rem 0; font-size: 0.92rem; }
+.pasos { padding-left: 1.2rem; color: var(--mya-texto-2); }
+.pasos li { margin: 0.3rem 0; }
+.progreso { height: 8px; background: var(--mya-linea); border-radius: 4px; overflow: hidden; }
+.progreso > span { display: block; height: 100%; background: var(--mya-verde); transition: width 0.3s; }
+.marcar { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+.marcar input { width: 22px; min-height: 22px; }
