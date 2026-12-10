@@ -62,6 +62,7 @@ export default async function FichaVehiculo({ params }: { params: Promise<{ vin:
         </li>
         <li>Diagnosis {c.informePre?.equipo} · {fecha}</li>
       </ul>
+      <Link href={`/tecnico/${v.vin}`} className="boton" style={{ display: 'inline-block', marginTop: '0.8rem' }}>Abrir plantilla del técnico</Link>
       <div className="barra-verde" />
 
       {/* Estado de un vistazo */}
@@ -172,6 +173,48 @@ export default async function FichaVehiculo({ params }: { params: Promise<{ vin:
           <ul className="lista-mya">{REGLAS.advertencias_transparentes.map((t) => <li key={t}>{t}</li>)}</ul>
         </div>
       </section>
+
+      {/* Otras lecturas */}
+      {c.lecturasAdicionales.map((l) => (
+        <section key={l.fecha} className="seccion">
+          <h2>Otra lectura · {new Date(l.fecha).toLocaleDateString('es-ES')}</h2>
+          <p className="subtitulo">{l.herramienta}</p>
+          <div className="aviso"><strong>{l.estado}.</strong> {l.nota} VIN leído <span className="mono">{l.vinLeido}</span> · VIN en la ECU <span className="mono">{l.vinEcu}</span>.</div>
+          <div className="rejilla" style={{ marginTop: '0.8rem' }}>
+            <div className="tarjeta">
+              <h3>DTC</h3>
+              <table className="tabla"><tbody>
+                {l.dtcs.map((d) => (
+                  <tr key={d.codigo}><td className="mono">{d.codigo}</td><td>{d.descripcion}{d.estadoLiteral && <span className="chip">{d.estadoLiteral}</span>}</td></tr>
+                ))}
+              </tbody></table>
+            </div>
+            <div className="tarjeta">
+              <h3>Parámetros (motor parado)</h3>
+              <table className="tabla"><tbody>
+                {l.parametros.map((p) => <tr key={p.nombre}><td>{p.nombre}</td><td className="num">{p.valor}</td></tr>)}
+              </tbody></table>
+            </div>
+          </div>
+        </section>
+      ))}
+
+      {/* Equipos añadidos */}
+      {c.modificaciones.length > 0 && (
+        <section className="seccion">
+          <h2>Equipos añadidos al coche</h2>
+          <p className="subtitulo">Se analizan aparte de los DTC del motor</p>
+          <div className="rejilla">
+            {c.modificaciones.map((m) => (
+              <div key={m.equipo} className="tarjeta">
+                <h3>{m.equipo}</h3>
+                <p>{m.detalle}</p>
+                <p className="nota-ambar" style={{ marginTop: '0.4rem' }}>{m.estado}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Pendientes */}
       <section className="seccion">

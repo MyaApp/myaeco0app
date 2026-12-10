@@ -1,4 +1,4 @@
-import type { DtcExpediente } from '@mya/core';
+import type { Comprobacion, DtcExpediente } from '@mya/core';
 import bmwE90 from '../../../datos/casos/bmw-e90-3833dxh.json';
 
 export interface NodoCascada {
@@ -50,6 +50,8 @@ export interface Caso {
   fotos: string[];
   saludDocumentada: { valor: number; objetivoInforme: number; nota: string };
   causaRaiz: string;
+  /** Sistemas de la causa raíz confirmada: van primero en la ruta. */
+  causaRaizSistemas?: string[];
   reglaDeOro: string;
   cascada: { origen: NodoCascada; via: NodoCascada[]; afectados: NodoCascada[]; independientes: NodoCascada[] };
   dtcs: DtcCaso[];
@@ -59,8 +61,32 @@ export interface Caso {
     lineas: { tarea: string; descripcion: string; horas: number; importeEur: number }[];
     otrosImportes: { origen: string; totalConIvaEur: number }[];
   };
+  plantilla: SistemaPlantilla[];
+  lecturasAdicionales: LecturaAdicional[];
+  modificaciones: { equipo: string; detalle: string; estado: string }[];
   pendientes: string[];
   fuentes: string[];
+}
+
+export interface SistemaPlantilla {
+  sistema: string;
+  fases: string[];
+  componente: string;
+  ubicacion: string;
+  /** Aviso amarillo: qué pieza es, dónde medir y qué no hacer. */
+  aviso: string | null;
+  comprobaciones: Comprobacion[];
+}
+
+export interface LecturaAdicional {
+  fecha: string;
+  herramienta: string;
+  vinLeido: string;
+  vinEcu: string;
+  estado: string;
+  nota: string;
+  dtcs: { codigo: string; descripcion: string; estadoLiteral: string | null }[];
+  parametros: { nombre: string; valor: string }[];
 }
 
 /** Expedientes cargados desde datos/casos. Más adelante vendrán de la API. */
