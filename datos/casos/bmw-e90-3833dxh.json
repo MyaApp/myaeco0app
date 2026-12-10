@@ -1,0 +1,816 @@
+{
+  "id": "bmw-e90-3833dxh",
+  "vehiculo": {
+    "vin": "WBAVC31010VC43719",
+    "matricula": "3833 DXH",
+    "marca": "BMW",
+    "modelo": "Serie 3 Berlina (E90) 320d",
+    "motor": "2.0d M47TU2D20 (163 CV)",
+    "kmInforme": 275707,
+    "unidadInforme": "millas",
+    "km": 443706,
+    "notaKm": "El informe Launch da 275.707 millas (~443.706 km). Hay otro informe que no está en millas: conciliar antes de usar el kilometraje."
+  },
+  "informePre": {
+    "id": "launch-2026-05-18",
+    "vin": "WBAVC31010VC43719",
+    "equipo": "Launch X-431 PRO (V51.66 / App V7.00.009)",
+    "fecha": "2026-05-18T20:32:22"
+  },
+  "informePost": null,
+  "fotos": [],
+  "saludDocumentada": {
+    "valor": 34,
+    "objetivoInforme": 88,
+    "nota": "Valor del informe del 18/05 con el método anterior. Por canon hay que recalcular con MYA-HS v1."
+  },
+  "causaRaiz": "Fallo del regulador del alternador: picos por encima de 18 V en marcha (5DF7 en el DSC) que saturaron la red BSD y dañaron los módulos conectados.",
+  "reglaDeOro": "Nunca sustituir el módulo Beru (T003) ni el sensor IBS (T004) sin verificar antes que el regulador (T001) ya no da sobretensión y que el mazo de rampa (T002) está saneado: las piezas nuevas se quemarían.",
+  "cascada": {
+    "origen": {
+      "nombre": "Regulador del alternador",
+      "detalle": "Bosch BR14-CO · OEM 12318510090",
+      "ubicacion": "Carcasa trasera del alternador, frente del bloque M47",
+      "dtcs": [
+        "5DF7"
+      ],
+      "fase": "T001"
+    },
+    "via": [
+      {
+        "nombre": "Red BSD",
+        "detalle": "Línea de datos monohilo saturada por la sobretensión",
+        "ubicacion": "Entre DDE, Beru e IBS",
+        "dtcs": [],
+        "fase": "T001"
+      },
+      {
+        "nombre": "Mazo de rampa",
+        "detalle": "Línea de referencia de 5 V con tramos calcinados",
+        "ubicacion": "Bajo el colector de admisión",
+        "dtcs": [],
+        "fase": "T002"
+      }
+    ],
+    "afectados": [
+      {
+        "nombre": "Módulo Beru + bujías",
+        "detalle": "Etapa de potencia calcinada; cilindros 1 y 2 abiertos",
+        "ubicacion": "Lateral izquierdo del bloque / culata",
+        "dtcs": [
+          "4203",
+          "4212",
+          "4222"
+        ],
+        "fase": "T003"
+      },
+      {
+        "nombre": "Sensor IBS",
+        "detalle": "Sin comunicación con la DDE",
+        "ubicacion": "Borne negativo, maletero",
+        "dtcs": [
+          "4A27"
+        ],
+        "fase": "T004"
+      },
+      {
+        "nombre": "CAS · salidas borne 15",
+        "detalle": "Suelen desaparecer al estabilizar la tensión",
+        "ubicacion": "Re-escanear antes de desmontar",
+        "dtcs": [
+          "A0BE",
+          "A0BF",
+          "A0C0"
+        ],
+        "fase": "F7"
+      },
+      {
+        "nombre": "SRS · borne BST",
+        "detalle": "Debe quedar despejado tras T004",
+        "ubicacion": "Borne positivo de la batería",
+        "dtcs": [
+          "93B2",
+          "93FB"
+        ],
+        "fase": "F9"
+      }
+    ],
+    "independientes": [
+      {
+        "nombre": "FRM · luces",
+        "detalle": "Bombillas, portalámparas y pasamuros del maletero",
+        "ubicacion": "Faros y pilotos",
+        "dtcs": [
+          "9CB6",
+          "9CBC",
+          "9309",
+          "930A",
+          "930D",
+          "931B",
+          "931C",
+          "931D",
+          "9CBB",
+          "9CCD",
+          "9CCE",
+          "930B",
+          "930C",
+          "9312",
+          "9313",
+          "9316",
+          "9317"
+        ],
+        "fase": "F6"
+      },
+      {
+        "nombre": "Cierre remoto",
+        "detalle": "La llave no emite RF; el cierre físico funciona",
+        "ubicacion": "Llave y Diversity",
+        "dtcs": [],
+        "fase": "F7"
+      }
+    ]
+  },
+  "dtcs": [
+    {
+      "codigo": "5DF7",
+      "ecu": "DSC",
+      "descripcion": "Sobretensión: regulador del alternador por encima de 18 V en marcha",
+      "sistema": "Batería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "T001"
+    },
+    {
+      "codigo": "4203",
+      "ecu": null,
+      "descripcion": "Mando de incandescencia (módulo Beru)",
+      "sistema": "Encendido",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "T003"
+    },
+    {
+      "codigo": "4212",
+      "ecu": null,
+      "descripcion": "Bujía de incandescencia cilindro 1",
+      "sistema": "Encendido",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "T003"
+    },
+    {
+      "codigo": "4222",
+      "ecu": null,
+      "descripcion": "Bujía de incandescencia cilindro 2",
+      "sistema": "Encendido",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "T003"
+    },
+    {
+      "codigo": "4A27",
+      "ecu": "DDE",
+      "descripcion": "Sensor inteligente de la batería (IBS), comunicación",
+      "sistema": "Batería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "T004"
+    },
+    {
+      "codigo": "93B2",
+      "ecu": "SRS",
+      "descripcion": "Borne pirotécnico BST en batería",
+      "sistema": "Airbag",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F9"
+    },
+    {
+      "codigo": "93FB",
+      "ecu": "SRS",
+      "descripcion": "Falta mensaje de velocidad del DSC",
+      "sistema": "Red CAN",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F9"
+    },
+    {
+      "codigo": "9CB6",
+      "ecu": "FRM",
+      "descripcion": "Rotura de bobina regulación de alcance de luces",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "activo",
+      "estadoLiteral": "Corriente",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9CBC",
+      "ecu": "FRM",
+      "descripcion": "Defecto de cortocircuito 1 (etapa de potencia bloqueada)",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "activo",
+      "estadoLiteral": "Corriente",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9309",
+      "ecu": "FRM",
+      "descripcion": "Luz de carretera derecha",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "activo",
+      "estadoLiteral": "Corriente",
+      "fase": "F6"
+    },
+    {
+      "codigo": "930A",
+      "ecu": "FRM",
+      "descripcion": "Luz de cruce izquierda",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "activo",
+      "estadoLiteral": "Corriente",
+      "fase": "F6"
+    },
+    {
+      "codigo": "930D",
+      "ecu": "FRM",
+      "descripcion": "Luz de delimitación lateral derecha",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "activo",
+      "estadoLiteral": "Corriente",
+      "fase": "F6"
+    },
+    {
+      "codigo": "931B",
+      "ecu": "FRM",
+      "descripcion": "Piloto trasero 2 izquierdo",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "activo",
+      "estadoLiteral": "Corriente",
+      "fase": "F6"
+    },
+    {
+      "codigo": "931C",
+      "ecu": "FRM",
+      "descripcion": "Piloto trasero 2 derecho",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "activo",
+      "estadoLiteral": "Corriente",
+      "fase": "F6"
+    },
+    {
+      "codigo": "931D",
+      "ecu": "FRM",
+      "descripcion": "Luz de matrícula",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "activo",
+      "estadoLiteral": "Corriente",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9CBB",
+      "ecu": "FRM",
+      "descripcion": "Cortocircuito 2",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9CCD",
+      "ecu": "FRM",
+      "descripcion": "Descarga de batería",
+      "sistema": "Batería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9CCE",
+      "ecu": "FRM",
+      "descripcion": "Descarga de batería",
+      "sistema": "Batería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "930B",
+      "ecu": "FRM",
+      "descripcion": "[PENDIENTE] descripción no recogida en el informe",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "930C",
+      "ecu": "FRM",
+      "descripcion": "[PENDIENTE] descripción no recogida en el informe",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9312",
+      "ecu": "FRM",
+      "descripcion": "[PENDIENTE] descripción no recogida en el informe",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9313",
+      "ecu": "FRM",
+      "descripcion": "[PENDIENTE] descripción no recogida en el informe",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9316",
+      "ecu": "FRM",
+      "descripcion": "[PENDIENTE] descripción no recogida en el informe",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "9317",
+      "ecu": "FRM",
+      "descripcion": "[PENDIENTE] descripción no recogida en el informe",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "historico",
+      "estadoLiteral": "Historia",
+      "fase": "F6"
+    },
+    {
+      "codigo": "A0BE",
+      "ecu": "CAS",
+      "descripcion": "Salida borne 15 nº 1",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F7"
+    },
+    {
+      "codigo": "A0BF",
+      "ecu": "CAS",
+      "descripcion": "Salida borne 15 nº 2",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F7"
+    },
+    {
+      "codigo": "A0C0",
+      "ecu": "CAS",
+      "descripcion": "Salida borne 15 nº 3",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F7"
+    },
+    {
+      "codigo": "A6CF",
+      "ecu": null,
+      "descripcion": "Sensor AUC (calidad de aire)",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F8"
+    },
+    {
+      "codigo": "49A2",
+      "ecu": null,
+      "descripcion": "Sensor de temperatura exterior",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F8"
+    },
+    {
+      "codigo": "A6D1",
+      "ecu": null,
+      "descripcion": "Bomba adicional de agua (circuito de calefacción)",
+      "sistema": "Refrigeración",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F8"
+    },
+    {
+      "codigo": "6293",
+      "ecu": "EKPS",
+      "descripcion": "Bomba de combustible: consumo de corriente elevado",
+      "sistema": "Combustible",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F8"
+    },
+    {
+      "codigo": "E72D",
+      "ecu": "IHKA",
+      "descripcion": "Válvula del compresor de A/C",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F8"
+    },
+    {
+      "codigo": "A12B",
+      "ecu": null,
+      "descripcion": "Sensor de lluvia y luz (RLSS)",
+      "sistema": "Carrocería",
+      "sistemaConfirmado": false,
+      "estado": "sin_estado",
+      "estadoLiteral": null,
+      "fase": "F8"
+    }
+  ],
+  "fases": [
+    {
+      "id": "T000",
+      "titulo": "Preparación, seguridad y trazabilidad",
+      "objetivo": "Dejar la línea base pre-reparación y el coche seguro para trabajar.",
+      "componente": "Vehículo completo",
+      "ubicacion": "Vano motor, alternador, mazo de rampa y bornes de batería",
+      "herramientas": [
+        "Launch X-431 PRO",
+        "Cámara",
+        "Pulsera y tapete ESD"
+      ],
+      "pasos": [
+        "Guardar el informe Launch completo como línea base pre-reparación",
+        "Fotografiar vano motor, alternador, mazo de rampa y bornes de batería",
+        "Desconectar el borne negativo con sensor IBS y anotar la hora de corte",
+        "Preparar protección ESD para manipular Beru, IBS y CAS",
+        "Revisar el mazo de rampa: el vehículo tiene cambio de motor previo"
+      ],
+      "criterio": "Informe Launch pre guardado y fotos de entrada hechas",
+      "dtcs": [],
+      "requiere": [],
+      "requiereTension": false,
+      "horas": null
+    },
+    {
+      "id": "T001",
+      "titulo": "Regulador del alternador",
+      "objetivo": "Cortar la sobretensión de raíz: red estable por debajo de 14,8 V.",
+      "componente": "Regulador de tensión Bosch BR14-CO · OEM 12318510090",
+      "ubicacion": "Frente del bloque M47, carcasa trasera del alternador",
+      "herramientas": [
+        "Multímetro digital",
+        "Vasos de 8, 10 y 13 mm",
+        "Destornillador"
+      ],
+      "pasos": [
+        "Retirar la canalización frontal de la toma de aire",
+        "Extraer el regulador y revisar escobillas y colector por arco eléctrico",
+        "Montar el regulador OEM 12318510090 (par de apriete: [PENDIENTE] — consultar Autodata)",
+        "Con el motor en marcha, medir en bornes: 13,8–14,4 V estable, sin picos",
+        "Comprobar con Launch que el 5DF7 queda despejado"
+      ],
+      "criterio": "13,8–14,4 V en marcha y 5DF7 despejado",
+      "dtcs": [
+        "5DF7"
+      ],
+      "requiere": [
+        "T000"
+      ],
+      "requiereTension": false,
+      "horas": 2.0
+    },
+    {
+      "id": "T002",
+      "titulo": "Saneamiento del mazo de rampa",
+      "objetivo": "Restaurar la línea de referencia de 5 V y eliminar tramos calcinados.",
+      "componente": "Mazo de cableado de la rampa Common Rail",
+      "ubicacion": "Sección central superior del motor M47, bajo el colector de admisión",
+      "herramientas": [
+        "Pelacables",
+        "Crimpadora",
+        "Conectores Tyco",
+        "Termorretráctil con adhesivo",
+        "Soldador",
+        "Cinta textil Loom Tape"
+      ],
+      "pasos": [
+        "Desmontar el colector de admisión y cortar los tramos con aislamiento cuarteado",
+        "Empalmar con terminales Tyco crimpados y estaño",
+        "Aislar con termorretráctil adhesivo",
+        "Re-encintar con cinta textil de alta temperatura",
+        "Comprobar continuidad y ausencia de corto a masa antes de montar"
+      ],
+      "criterio": "Continuidad correcta y sin corto a masa",
+      "dtcs": [],
+      "requiere": [
+        "T000"
+      ],
+      "requiereTension": false,
+      "horas": 3.5
+    },
+    {
+      "id": "T003",
+      "titulo": "Precalentamiento: módulo Beru y 4 bujías",
+      "objetivo": "Sustituir lo dañado por la sobretensión, solo con la red ya estable.",
+      "componente": "Módulo Beru GSE108 + 4 bujías OEM",
+      "ubicacion": "Módulo en el lateral izquierdo del bloque; bujías en la culata",
+      "herramientas": [
+        "Dinamométrica de bajo rango",
+        "Vaso articulado largo de 10 mm",
+        "Grasa de cobre para alta temperatura"
+      ],
+      "pasos": [
+        "Revisar la clema de 12 V del Beru; si hay pines fogueados, sustituir el terminal",
+        "Sustituir la centralita Beru GSE108",
+        "Con el motor templado, sacar las 4 bujías sin forzar",
+        "Medir cada bujía: 0,4–0,6 Ω; descartar las que den OL",
+        "Grasa de cobre y apriete: 15–18 Nm (dato del informe propio, nivel D — confirmar en Autodata antes de apretar)",
+        "Montar el colector con juntas tóricas nuevas"
+      ],
+      "criterio": "Bujías en 0,4–0,6 Ω y 4203, 4212 y 4222 despejados",
+      "dtcs": [
+        "4203",
+        "4212",
+        "4222"
+      ],
+      "requiere": [
+        "T001",
+        "T002"
+      ],
+      "requiereTension": true,
+      "horas": 3.0
+    },
+    {
+      "id": "T004",
+      "titulo": "Sensor IBS y registro de batería en DDE",
+      "objetivo": "Recuperar la comunicación BSD del sensor de batería.",
+      "componente": "Sensor IBS Hella OEM",
+      "ubicacion": "Borne negativo, en el maletero",
+      "herramientas": [
+        "Llave fija de 10 mm",
+        "Launch X-431 PRO"
+      ],
+      "pasos": [
+        "Desconectar la clema BSD de 2 pines y desmontar el sensor",
+        "Instalar el sensor Hella nuevo",
+        "Revisar el cable BST azul/marrón del borne positivo (relacionado con 93B2)",
+        "Launch: Gestión de energía > Registro de batería en DDE"
+      ],
+      "criterio": "Comunicación BSD restablecida y 4A27 despejado",
+      "dtcs": [
+        "4A27"
+      ],
+      "requiere": [
+        "T001",
+        "T002"
+      ],
+      "requiereTension": true,
+      "horas": null
+    },
+    {
+      "id": "T005",
+      "titulo": "Tubos de vacío de 3,5 mm",
+      "objetivo": "Mejora preventiva para estabilizar EGR y turbo.",
+      "componente": "Tubería de silicona reforzada 3,5 mm de diámetro interior",
+      "ubicacion": "Válvula EGR y actuador del turbo, lado izquierdo del vano motor",
+      "herramientas": [
+        "Cúter de precisión",
+        "Abrazaderas elásticas nuevas"
+      ],
+      "pasos": [
+        "Cortar a medida y sustituir las conducciones cuarteadas",
+        "Fijar con abrazaderas nuevas",
+        "Comprobar que no hay pérdidas de depresión y que el ralentí es estable"
+      ],
+      "criterio": "Sin pérdidas de depresión y ralentí estable",
+      "dtcs": [],
+      "requiere": [
+        "T000"
+      ],
+      "requiereTension": false,
+      "horas": null
+    },
+    {
+      "id": "F6",
+      "titulo": "Módulo FRM: luces y desbloqueo",
+      "objetivo": "Reparar la causa física y después resetear el contador de cortos.",
+      "componente": "FRM (módulo del hueco de pies), portalámparas y mazo pasamuros del maletero",
+      "ubicacion": "Faros, pilotos traseros, fuelle de la tapa del maletero",
+      "herramientas": [
+        "Launch X-431 PRO",
+        "Bombillas de recambio"
+      ],
+      "pasos": [
+        "Revisar portalámparas y cambiar bombillas fundidas (nunca resetear antes)",
+        "Revisar el fuelle de goma de la tapa trasera (cables de matrícula y pilotos)",
+        "Comprobar el servomotor de nivelación del faro (9CB6)",
+        "Launch: Funciones especiales > Carrocería > FRM > Reset Short Circuit Counter"
+      ],
+      "criterio": "Todas las luces operativas sin avisos en el cuadro",
+      "dtcs": [
+        "9CB6",
+        "9CBC",
+        "9309",
+        "930A",
+        "930D",
+        "931B",
+        "931C",
+        "931D",
+        "9CBB",
+        "9CCD",
+        "9CCE",
+        "930B",
+        "930C",
+        "9312",
+        "9313",
+        "9316",
+        "9317"
+      ],
+      "requiere": [
+        "T001",
+        "T004"
+      ],
+      "requiereTension": true,
+      "horas": null
+    },
+    {
+      "id": "F7",
+      "titulo": "Cierre remoto y módulo Diversity",
+      "objetivo": "Síntoma independiente: el mando no emite RF; el cierre físico funciona.",
+      "componente": "Llave (emisor RF y acumulador) y módulo Diversity",
+      "ubicacion": "Diversity bajo el marco superior del cristal trasero",
+      "herramientas": [
+        "Multímetro",
+        "Launch X-431 PRO"
+      ],
+      "pasos": [
+        "Comprobar el acumulador de la llave y la bobina de recarga; reparar la llave primero",
+        "Revisar sulfatación en el Diversity y 12 V de alimentación continua",
+        "Re-escanear el CAS tras T001–T004 antes de desmontarlo (A0BE, A0BF, A0C0 suelen desaparecer)"
+      ],
+      "criterio": "Apertura y cierre a distancia verificados",
+      "dtcs": [
+        "A0BE",
+        "A0BF",
+        "A0C0"
+      ],
+      "requiere": [
+        "T004"
+      ],
+      "requiereTension": false,
+      "horas": null
+    },
+    {
+      "id": "F8",
+      "titulo": "Sensores auxiliares y combustible",
+      "objetivo": "Comprobar lo que puede haber quedado afectado tras estabilizar la tensión.",
+      "componente": "AUC, temperatura exterior, bomba de agua adicional, EKPS, válvula A/C, RLSS",
+      "ubicacion": "Ver cada DTC",
+      "herramientas": [
+        "Launch X-431 PRO (pruebas de actuación)"
+      ],
+      "pasos": [
+        "A6CF: limpiar o sustituir el AUC si persiste tras el borrado",
+        "49A2: revisar el cableado del sensor de temperatura exterior antes de cambiar la sonda",
+        "A6D1: prueba de componentes de la bomba de agua adicional",
+        "6293: revisar filtro y bomba EKPS por consumo elevado",
+        "E72D / A12B: prueba dinámica de válvula A/C y sensor de lluvia/luz"
+      ],
+      "criterio": "Pruebas de actuación correctas",
+      "dtcs": [
+        "A6CF",
+        "49A2",
+        "A6D1",
+        "6293",
+        "E72D",
+        "A12B"
+      ],
+      "requiere": [
+        "T001",
+        "T002",
+        "T004"
+      ],
+      "requiereTension": false,
+      "horas": null
+    },
+    {
+      "id": "F9",
+      "titulo": "Escaneo final Launch y SRS",
+      "objetivo": "Borrado global, verificación del airbag y prueba de carretera de 20 min.",
+      "componente": "Todas las centralitas · testigo SRS",
+      "ubicacion": "Cuadro de instrumentos",
+      "herramientas": [
+        "Launch X-431 PRO"
+      ],
+      "pasos": [
+        "Launch: Diagnóstico inteligente > Borrado de DTC",
+        "Ciclo de contacto: el testigo de airbag debe apagarse y no volver",
+        "Prueba de carretera de 20 min con el checklist",
+        "Guardar el informe Launch post-reparación"
+      ],
+      "criterio": "Todos los módulos en verde y testigo SRS apagado. Si el SRS persiste, el coche NO se entrega.",
+      "dtcs": [
+        "93B2",
+        "93FB"
+      ],
+      "requiere": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "requiereTension": true,
+      "horas": null
+    }
+  ],
+  "presupuesto": {
+    "fuente": "Informe técnico del 18/05/2026 (importes con mano de obra y materiales, sin IVA)",
+    "lineas": [
+      {
+        "tarea": "T001",
+        "descripcion": "Sustitución del regulador del alternador",
+        "horas": 2.0,
+        "importeEur": 155.0
+      },
+      {
+        "tarea": "T002",
+        "descripcion": "Saneamiento del mazo de rampa",
+        "horas": 3.5,
+        "importeEur": 245.5
+      },
+      {
+        "tarea": "T003",
+        "descripcion": "Módulo Beru y 4 bujías de incandescencia",
+        "horas": 3.0,
+        "importeEur": 312.0
+      },
+      {
+        "tarea": "T004/T005",
+        "descripcion": "Sensor IBS + tubos de vacío de silicona",
+        "horas": 2.5,
+        "importeEur": 230.5
+      }
+    ],
+    "otrosImportes": [
+      {
+        "origen": "OT del 24/11/2026",
+        "totalConIvaEur": 1174.31
+      }
+    ]
+  },
+  "pendientes": [
+    "Conciliar el presupuesto del informe (1.141,03 € con IVA) con la OT del 24/11 (1.174,31 € con IVA).",
+    "La guía de cierre da el coche por terminado y la OT sigue en propuesta.",
+    "Falta el informe Launch post-reparación.",
+    "Sin medir: tensión de batería en reposo.",
+    "Falta el estado presente/histórico de los DTC fuera del FRM (16 códigos).",
+    "Falta el motivo literal del cliente.",
+    "El informe asocia el 931B a la vez a un piloto trasero (FRM) y al sensor de temperatura exterior: confirmar en la próxima lectura.",
+    "Hay una lectura ELM del 15/11/2026 (Car Scanner, no Launch) con 4 DTC distintos: P0193, P0112, C0A63 y C0BC7. Revisar en una nueva lectura Launch.",
+    "Los sistemas asignados a cada DTC son una propuesta: el técnico debe confirmarlos."
+  ],
+  "fuentes": [
+    "Informe técnico y guía didáctica de restauración · BMW E90 · 18/05/2026 (D · documento propio)",
+    "MYA Skills · Caso BMW E90 3833DXH · 27/11/2026"
+  ]
+}

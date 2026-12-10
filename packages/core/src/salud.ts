@@ -100,3 +100,30 @@ export function calcularSalud(entrada: EntradaSalud): ResultadoSalud {
     modelo: S.modelo,
   };
 }
+
+/** Estado tal como se puede conocer en un expediente: puede faltar en el informe. */
+export type EstadoDtcExpediente = EstadoDtc | 'sin_estado';
+
+export interface DtcExpediente extends Omit<Dtc, 'estado'> {
+  estado: EstadoDtcExpediente;
+}
+
+export type EvaluacionSalud =
+  | { calculable: true; resultado: ResultadoSalud }
+  | { calculable: false; sinEstado: string[]; motivo: string };
+
+/**
+ * Calcula MYA-HS v1 solo si todos los DTC tienen estado (activo, intermitente o histórico).
+ * Si falta alguno, no se inventa: devuelve qué códigos hay que volver a leer.
+ */
+export function evaluarSaludExpediente(entrada: Omit<EntradaSalud, 'dtcs'> & { dtcs: DtcExpediente[] }): EvaluacionSalud {
+  const sinEstado = entrada.dtcs.filter((d) => d.estado === 'sin_estado').map((d) => d.codigo);
+  if (sinEstado.length > 0) {
+    return {
+      calculable: false,
+      sinEstado,
+      motivo: `Faltan ${sinEstado.length} DTC sin estado presente/histórico en el informe: hay que volver a leerlos con Launch.`,
+    };
+  }
+  return { calculable: true, resultado: calcularSalud({ ...entrada, dtcs: entrada.dtcs as Dtc[] }) };
+}

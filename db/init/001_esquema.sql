@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS informes_launch (
   vin           CHAR(17) NOT NULL REFERENCES vehiculos(vin),
   momento       TEXT NOT NULL CHECK (momento IN ('pre', 'post', 'otro')),
   equipo        TEXT,            -- p. ej. X-431 IMMO ELITE
-  sha256        CHAR(64) NOT NULL UNIQUE,
+  sha256        CHAR(64) UNIQUE,  -- NULL solo si el archivo original aún no está en el sistema
   km_informe    INTEGER,
   unidad_km     TEXT NOT NULL DEFAULT 'km' CHECK (unidad_km IN ('km', 'millas')),
   fecha         TIMESTAMPTZ,
@@ -37,8 +37,10 @@ CREATE TABLE IF NOT EXISTS dtcs (
   codigo        TEXT NOT NULL,
   descripcion   TEXT,
   ecu           TEXT,            -- ECU que informa
-  sistema       TEXT NOT NULL,   -- sistema causante (jerarquía v3.2)
-  estado        TEXT NOT NULL CHECK (estado IN ('activo', 'intermitente', 'historico'))
+  sistema       TEXT NOT NULL,   -- sistema causante (jerarquía v3.2), propuesto
+  sistema_confirmado BOOLEAN NOT NULL DEFAULT false,  -- lo confirma el técnico
+  estado        TEXT NOT NULL CHECK (estado IN ('activo', 'intermitente', 'historico', 'sin_estado')),
+  estado_literal TEXT            -- texto exacto del informe (Corriente, Historia…)
 );
 
 CREATE TABLE IF NOT EXISTS ordenes_trabajo (

@@ -2,7 +2,7 @@ import type { Modulo } from '@mya/core';
 
 /** Qué muestra cada módulo en el panel y si ya tiene pantalla. */
 export const MODULOS: Record<Modulo, { titulo: string; descripcion: string; ruta?: string }> = {
-  vehiculos: { titulo: 'Vehículos', descripcion: 'Expedientes, historial e informe único de la flota.' },
+  vehiculos: { titulo: 'Vehículos', descripcion: 'Expedientes con diagnosis, plan de taller y componentes a comprobar.', ruta: '/vehiculos' },
   diagnosis: {
     titulo: 'Diagnosis y salud',
     descripcion: 'DTC del informe Launch → Score de Salud MYA-HS v1 con semáforo.',
