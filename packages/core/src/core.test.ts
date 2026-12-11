@@ -6,6 +6,9 @@ import {
   comprobarTension,
   comprobarVerificacion,
   evaluarSaludExpediente,
+  evaluarMedida,
+  ordenarRuta,
+  estadoPlan,
   formatearEuros,
   multiplicar,
   puede,
@@ -161,5 +164,76 @@ describe('salud de un expediente con DTC sin estado', () => {
   it('calcula normal si todos tienen estado', () => {
     const r = evaluarSaludExpediente({ dtcs: [{ codigo: '9CB6', sistema: 'Carrocería', estado: 'activo' }] });
     expect(r.calculable && r.resultado.puntuacion).toBe(95);
+  });
+});
+
+describe('plantilla del técnico', () => {
+  const bujia = { id: 'b1', texto: 'Bujía cil. 1', tipo: 'medida' as const, unidad: 'Ω', min: 0.4, max: 0.6 };
+  const conector = { id: 'c1', texto: 'Conector sin corrosión', tipo: 'check' as const };
+
+  it('evalúa EN RANGO / FUERA y no juzga sin rango', () => {
+    expect(evaluarMedida(bujia, 0.5)).toBe('en_rango');
+    expect(evaluarMedida(bujia, 1500)).toBe('fuera');
+    expect(evaluarMedida(bujia, undefined)).toBe('sin_medida');
+    expect(evaluarMedida({}, 12)).toBe('sin_rango');
+  });
+
+  it('ordena la ruta por gravedad y jerarquía', () => {
+    const dtcs = [
+      { sistema: 'Carrocería', estado: 'activo' as const },
+      { sistema: 'Batería', estado: 'sin_estado' as const },
+      { sistema: 'Encendido', estado: 'historico' as const },
+    ];
+    expect(ordenarRuta(['Encendido', 'Batería', 'Carrocería', 'Frenos'], dtcs)).toEqual(['Carrocería', 'Batería', 'Encendido', 'Frenos']);
+  });
+
+  it('si no arranca, van delante inmovilizador, encendido, batería y combustible', () => {
+    const dtcs = [{ sistema: 'Carrocería', estado: 'activo' as const }];
+    expect(ordenarRuta(['Carrocería', 'Batería', 'Encendido'], dtcs, { noArranca: true })).toEqual(['Encendido', 'Batería', 'Carrocería']);
+  });
+
+  it('puerta 1→2: sin medida que confirme la avería no se repara', () => {
+    const e = estadoPlan([bujia, conector], { medidas: { b1: 0.5 }, checks: { c1: 'ok' } });
+    expect(e.faseMaxima).toBe('comprobar');
+    expect(e.puerta).toMatch(/confirme la avería/);
+  });
+
+  it('puertas 2→3 y cierre', () => {
+    const comps = [bujia, conector];
+    expect(estadoPlan(comps, { medidas: { b1: 1500 }, checks: {} }).faseMaxima).toBe('reparar');
+    const montada = estadoPlan(comps, { medidas: { b1: 1500 }, checks: {}, piezaMontada: true });
+    expect(montada).toMatchObject({ faseMaxima: 'verificar', terminado: false });
+    const ok = estadoPlan(comps, { medidas: { b1: 0.5 }, checks: { c1: 'ok' }, confirmada: true, piezaMontada: true, launchSinActivos: true });
+    expect(ok).toMatchObject({ terminado: true, puerta: null });
+  });
+
+  it('el técnico en prácticas tiene la plantilla; gestoría no', () => {
+    expect(puede('practicas', 'plantilla')).toBe(true);
+    expect(puede('gestoria', 'plantilla')).toBe(false);
+  });
+});
+
+describe('plan: la confirmación de la avería no se pierde al reparar', () => {
+  const bujia = { id: 'b1', texto: 'Bujía', tipo: 'medida' as const, min: 0.4, max: 0.6 };
+  it('marcar pieza montada sin confirmar no salta la puerta', () => {
+    expect(estadoPlan([bujia], { medidas: {}, checks: {}, piezaMontada: true }).faseMaxima).toBe('comprobar');
+  });
+  it('tras reparar, la medida en rango no devuelve el plan a comprobar', () => {
+    const e = estadoPlan([bujia], { medidas: { b1: 0.5 }, checks: {}, confirmada: true, piezaMontada: true, launchSinActivos: true });
+    expect(e.terminado).toBe(true);
+  });
+});
+
+describe('ruta con causa raíz confirmada', () => {
+  it('el origen va primero aunque otro sistema tenga más activos', () => {
+    const dtcs = [
+      { sistema: 'Carrocería', estado: 'activo' as const },
+      { sistema: 'Batería', estado: 'sin_estado' as const },
+    ];
+    expect(ordenarRuta(['Carrocería', 'Batería', 'Red CAN'], dtcs, { causaRaiz: ['Batería', 'Red CAN'] })).toEqual([
+      'Batería',
+      'Red CAN',
+      'Carrocería',
+    ]);
   });
 });

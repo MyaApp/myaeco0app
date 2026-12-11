@@ -5,3 +5,4 @@ export * from './presupuesto.js';
 export * from './salud.js';
 export * from './perfiles.js';
 export * from './verificacion.js';
+export * from './plantilla.js';

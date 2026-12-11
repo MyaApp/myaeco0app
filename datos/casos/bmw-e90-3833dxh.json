@@ -806,11 +806,359 @@
     "Falta el estado presente/histórico de los DTC fuera del FRM (16 códigos).",
     "Falta el motivo literal del cliente.",
     "El informe asocia el 931B a la vez a un piloto trasero (FRM) y al sensor de temperatura exterior: confirmar en la próxima lectura.",
-    "Hay una lectura ELM del 15/11/2026 (Car Scanner, no Launch) con 4 DTC distintos: P0193, P0112, C0A63 y C0BC7. Revisar en una nueva lectura Launch.",
-    "Los sistemas asignados a cada DTC son una propuesta: el técnico debe confirmarlos."
+    "Los sistemas asignados a cada DTC son una propuesta: el técnico debe confirmarlos.",
+    "Lectura ELM del 15/11: el VIN de la ECU (WAVC101VC4719) no coincide; confirmar el VIN completo en el coche antes de unirla al expediente.",
+    "Decodificar C0A63 y C0BC7 con documentación BMW.",
+    "Documentar alimentación, masas y tipo de conexión del cuadro digital, la pantalla CarPlay y las tiras LED, y analizarlos aparte de los DTC del motor."
   ],
   "fuentes": [
     "Informe técnico y guía didáctica de restauración · BMW E90 · 18/05/2026 (D · documento propio)",
-    "MYA Skills · Caso BMW E90 3833DXH · 27/11/2026"
+    "MYA Skills · Caso BMW E90 3833DXH · 27/11/2026",
+    "Expediente BMW E90 MYAAPP · identificación del cuadro confirmada · 15/11/2026 (Drive)",
+    "Guía rápida para Salva · Plantilla del técnico MYA · 15/11/2026 (Drive)"
+  ],
+  "plantilla": [
+    {
+      "sistema": "Batería",
+      "fases": [
+        "T001",
+        "T004"
+      ],
+      "componente": "Regulador del alternador · sensor IBS · borne BST",
+      "ubicacion": "Carcasa trasera del alternador; borne negativo en el maletero",
+      "aviso": "Mantenedor conectado. Sin las dos medidas de tensión no se programa, no se codifica la DDE y no se resetea el FRM.",
+      "comprobaciones": [
+        {
+          "id": "bat-reposo",
+          "texto": "Tensión en reposo",
+          "tipo": "medida",
+          "unidad": "V",
+          "min": 12.5,
+          "max": 13.5,
+          "fuente": "Canon MYA §6"
+        },
+        {
+          "id": "bat-marcha",
+          "texto": "Tensión en marcha, sin picos",
+          "tipo": "medida",
+          "unidad": "V",
+          "min": 13.8,
+          "max": 14.4,
+          "fuente": "Informe técnico 18/05/2026 (D) · T001"
+        },
+        {
+          "id": "bat-ibs",
+          "texto": "El sensor IBS comunica con la DDE (Launch: Gestión de energía > Registro de batería)",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · T004"
+        },
+        {
+          "id": "bat-bst",
+          "texto": "Cable BST azul/marrón del borne positivo en buen estado",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · T004"
+        }
+      ]
+    },
+    {
+      "sistema": "Encendido",
+      "fases": [
+        "T003"
+      ],
+      "componente": "Módulo de precalentamiento Beru GSE108 + 4 bujías",
+      "ubicacion": "Módulo en el lateral izquierdo del bloque; bujías en la culata",
+      "aviso": "No cambies el módulo Beru ni las bujías hasta cerrar el regulador (T001) y el mazo (T002): las piezas nuevas se quemarían.",
+      "comprobaciones": [
+        {
+          "id": "enc-b1",
+          "texto": "Resistencia bujía cilindro 1",
+          "tipo": "medida",
+          "unidad": "Ω",
+          "min": 0.4,
+          "max": 0.6,
+          "fuente": "Informe técnico 18/05/2026 (D) · T003"
+        },
+        {
+          "id": "enc-b2",
+          "texto": "Resistencia bujía cilindro 2",
+          "tipo": "medida",
+          "unidad": "Ω",
+          "min": 0.4,
+          "max": 0.6,
+          "fuente": "Informe técnico 18/05/2026 (D) · T003"
+        },
+        {
+          "id": "enc-b3",
+          "texto": "Resistencia bujía cilindro 3",
+          "tipo": "medida",
+          "unidad": "Ω",
+          "min": 0.4,
+          "max": 0.6,
+          "fuente": "Informe técnico 18/05/2026 (D) · T003"
+        },
+        {
+          "id": "enc-b4",
+          "texto": "Resistencia bujía cilindro 4",
+          "tipo": "medida",
+          "unidad": "Ω",
+          "min": 0.4,
+          "max": 0.6,
+          "fuente": "Informe técnico 18/05/2026 (D) · T003"
+        },
+        {
+          "id": "enc-clema",
+          "texto": "Clema de 12 V del Beru sin pines fogueados ni plástico deformado",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · T003"
+        }
+      ]
+    },
+    {
+      "sistema": "Red CAN",
+      "fases": [
+        "T002"
+      ],
+      "componente": "Mazo de cableado de la rampa (línea de 5 V)",
+      "ubicacion": "Bajo el colector de admisión, sección central superior del M47",
+      "aviso": "Comprueba continuidad y masa antes de volver a montar el colector.",
+      "comprobaciones": [
+        {
+          "id": "can-5v",
+          "texto": "Línea de referencia de 5 V con continuidad",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · T002"
+        },
+        {
+          "id": "can-masa",
+          "texto": "Sin cortocircuito a masa",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · T002"
+        }
+      ]
+    },
+    {
+      "sistema": "Admisión",
+      "fases": [
+        "T005"
+      ],
+      "componente": "Sensor IAT · tubos de vacío de EGR y turbo",
+      "ubicacion": "Admisión; EGR y actuador del turbo en el lado izquierdo del vano motor",
+      "aviso": "La lectura ELM del 15/11 se hizo con perfil Peugeot/EOBD y un VIN incompleto en la ECU: confirma el VIN antes de usarla.",
+      "comprobaciones": [
+        {
+          "id": "adm-iat",
+          "texto": "Temperatura de aire de admisión (IAT) con motor frío y contacto puesto",
+          "tipo": "medida",
+          "unidad": "°C",
+          "fuente": "Expediente ELM 15/11: comparar con ambiente y refrigerante (sin rango documentado)"
+        },
+        {
+          "id": "adm-amb",
+          "texto": "Temperatura ambiente",
+          "tipo": "medida",
+          "unidad": "°C"
+        },
+        {
+          "id": "adm-conector",
+          "texto": "Conector, terminales y continuidad del circuito IAT",
+          "tipo": "check",
+          "fuente": "Expediente ELM 15/11"
+        },
+        {
+          "id": "adm-vacio",
+          "texto": "Tubos de vacío sin pérdidas y ralentí estable",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · T005"
+        }
+      ]
+    },
+    {
+      "sistema": "Combustible",
+      "fases": [
+        "F8"
+      ],
+      "componente": "Bomba EKPS · sensor de presión del rail",
+      "ubicacion": "Módulo EKPS bajo el asiento trasero; rail en el motor",
+      "aviso": "No abras conexiones de alta presión: la inspección la hace personal cualificado.",
+      "comprobaciones": [
+        {
+          "id": "com-rail-real",
+          "texto": "Presión de rail real (datos en vivo)",
+          "tipo": "medida",
+          "fuente": "Expediente ELM 15/11 · P0193 (sin rango documentado)"
+        },
+        {
+          "id": "com-rail-sol",
+          "texto": "Presión de rail solicitada (datos en vivo)",
+          "tipo": "medida"
+        },
+        {
+          "id": "com-ekps",
+          "texto": "Bomba EKPS: prueba de actuación con Launch y filtro sin obstrucción",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · F8"
+        }
+      ]
+    },
+    {
+      "sistema": "Carrocería",
+      "fases": [
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "componente": "FRM y luces · Diversity y llave · sensores de confort",
+      "ubicacion": "Faros, pilotos y fuelle del maletero; Diversity bajo el marco del cristal trasero",
+      "aviso": "Nunca resetees el FRM antes de reparar la causa física: volverá a bloquear las salidas.",
+      "comprobaciones": [
+        {
+          "id": "car-luces",
+          "texto": "Bombillas y portalámparas revisados",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · F6"
+        },
+        {
+          "id": "car-fuelle",
+          "texto": "Fuelle pasamuros de la tapa del maletero sin cables rotos",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · F6"
+        },
+        {
+          "id": "car-faro",
+          "texto": "Servomotor de nivelación del faro (9CB6)",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · F6"
+        },
+        {
+          "id": "car-llave",
+          "texto": "Llave: acumulador y emisor RF",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · F7"
+        },
+        {
+          "id": "car-diversity",
+          "texto": "Diversity sin sulfatación y con 12 V permanentes",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · F7"
+        }
+      ]
+    },
+    {
+      "sistema": "Airbag",
+      "fases": [
+        "F9"
+      ],
+      "componente": "SRS · testigo del cuadro",
+      "ubicacion": "Cuadro de instrumentos; borne BST de la batería",
+      "aviso": "Desconecta la batería antes de tocar cualquier elemento del airbag. Si el testigo sigue, el coche no se entrega.",
+      "comprobaciones": [
+        {
+          "id": "srs-testigo",
+          "texto": "Testigo de airbag apagado tras el ciclo de contacto y sin volver",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · F9"
+        }
+      ]
+    },
+    {
+      "sistema": "Refrigeración",
+      "fases": [
+        "F8"
+      ],
+      "componente": "Bomba adicional de agua",
+      "ubicacion": "Circuito de calefacción, torpedo del vano motor",
+      "aviso": null,
+      "comprobaciones": [
+        {
+          "id": "ref-bomba",
+          "texto": "La bomba gira en la prueba de actuación de Launch (A6D1)",
+          "tipo": "check",
+          "fuente": "Informe técnico 18/05/2026 (D) · F8"
+        }
+      ]
+    }
+  ],
+  "lecturasAdicionales": [
+    {
+      "fecha": "2026-11-15T04:34:25",
+      "herramienta": "Car Scanner ELM OBD2 v2.2.42 · perfil «Peugeot OBD-II / EOBD»",
+      "vinLeido": "WBAVC31010VC43719",
+      "vinEcu": "WAVC101VC4719",
+      "estado": "PENDIENTE DE VALIDACIÓN DE VIN Y CONFIRMACIÓN TÉCNICA",
+      "nota": "El VIN de la ECU tiene 13 caracteres y no coincide. No se mezcla con el informe Launch hasta verificar el VIN en el coche.",
+      "dtcs": [
+        {
+          "codigo": "P0193",
+          "descripcion": "Sensor de presión del rail (FRP): entrada alta",
+          "estadoLiteral": "Temporal"
+        },
+        {
+          "codigo": "P0112",
+          "descripcion": "Sensor de temperatura de aire de admisión (IAT): entrada baja",
+          "estadoLiteral": "Temporal"
+        },
+        {
+          "codigo": "C0A63",
+          "descripcion": "[PENDIENTE] Sin descripción: decodificar con documentación BMW",
+          "estadoLiteral": "Prueba inhibida por otros DTC; fallo validado presente"
+        },
+        {
+          "codigo": "C0BC7",
+          "descripcion": "[PENDIENTE] Sin descripción: decodificar con documentación BMW",
+          "estadoLiteral": null
+        }
+      ],
+      "parametros": [
+        {
+          "nombre": "Tensión en el adaptador",
+          "valor": "13,3 V"
+        },
+        {
+          "nombre": "Testigo MIL",
+          "valor": "Apagado"
+        },
+        {
+          "nombre": "Régimen motor",
+          "valor": "0 rpm (motor parado)"
+        },
+        {
+          "nombre": "Temperatura refrigerante",
+          "valor": "19 °C"
+        },
+        {
+          "nombre": "Temperatura aire admisión",
+          "valor": "−40 °C (valor extremo: comprobar)"
+        },
+        {
+          "nombre": "Presión absoluta colector",
+          "valor": "102 kPa"
+        },
+        {
+          "nombre": "Flujo MAF",
+          "valor": "0,86 g/s"
+        }
+      ]
+    }
+  ],
+  "modificaciones": [
+    {
+      "equipo": "Cuadro de instrumentos digital",
+      "detalle": "Digital Dash · ref. CLHPC10038BMW-E90HDMI · Shenzhen Premier Cocar Co., Ltd.",
+      "estado": "Identificado por la etiqueta. Sin API/SDK confirmada: la configuración se registra, no se controla desde la app."
+    },
+    {
+      "equipo": "Pantalla multimedia con Apple CarPlay",
+      "detalle": "[PENDIENTE] fabricante y referencia",
+      "estado": "Declarado por el cliente"
+    },
+    {
+      "equipo": "Iluminación ambiental LED tipo neón",
+      "detalle": "[PENDIENTE] controlador y alimentación",
+      "estado": "Declarado por el cliente"
+    }
+  ],
+  "causaRaizSistemas": [
+    "Batería",
+    "Red CAN"
   ]
 }

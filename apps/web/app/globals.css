@@ -167,3 +167,42 @@ a.nodo:hover, a.nodo:focus-visible { border-color: var(--mya-verde); outline: no
 .progreso > span { display: block; height: 100%; background: var(--mya-verde); transition: width 0.3s; }
 .marcar { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
 .marcar input { width: 22px; min-height: 22px; }
+
+/* ── Plantilla del técnico ────────────────────────────── */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ruta-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; color: var(--mya-texto-2); }
+.ruta { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.6rem; margin-bottom: 0.8rem; scroll-snap-type: x mandatory; }
+.paso-ruta {
+  flex: 0 0 auto; scroll-snap-align: start; position: relative; min-height: 44px;
+  background: var(--mya-panel); color: var(--mya-texto-2); border: 1px solid var(--mya-linea-2);
+  border-radius: 999px; padding: 0.4rem 0.9rem; font: 500 0.9rem var(--f-texto); cursor: pointer;
+}
+.paso-ruta.actual { border-color: var(--mya-azul); color: var(--mya-texto); background: var(--mya-panel-2); }
+.paso-ruta.cerrado { border-color: var(--mya-verde); color: var(--mya-verde); }
+.paso-ruta .mono { color: var(--mya-apagado); margin-right: 0.2rem; }
+.punto-rojo { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mya-rojo); margin-left: 0.4rem; vertical-align: middle; }
+.fases-plan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin: 1rem 0 0.4rem; }
+.fases-plan button {
+  min-height: 44px; border-radius: 10px; border: 1px solid var(--mya-linea-2); background: transparent;
+  color: var(--mya-texto-2); font: 600 0.9rem var(--f-texto); cursor: pointer;
+}
+.fases-plan button.activa { background: var(--mya-verde); color: #04110a; border-color: var(--mya-verde); }
+.fases-plan button:disabled { opacity: 0.45; cursor: not-allowed; }
+.comprobaciones { list-style: none; padding: 0; margin: 0.8rem 0; counter-reset: comp; }
+.comprobacion { border-top: 1px solid var(--mya-linea); padding: 0.8rem 0; display: grid; gap: 0.45rem; counter-increment: comp; }
+.comp-texto::before { content: counter(comp) '. '; color: var(--mya-apagado); font-family: var(--f-mono); }
+.rango { color: var(--mya-azul); font-size: 0.85rem; }
+.comp-medida { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; align-items: center; }
+.comp-check { display: flex; gap: 0.5rem; }
+.btn-check {
+  flex: 1; min-height: 44px; border-radius: 10px; border: 1px solid var(--mya-linea-2); background: transparent;
+  color: var(--mya-texto-2); font: 600 0.9rem var(--f-texto); cursor: pointer;
+}
+.btn-check.sel-ok { background: var(--mya-verde); border-color: var(--mya-verde); color: #04110a; }
+.btn-check.sel-falla { background: var(--mya-rojo); border-color: var(--mya-rojo); color: #fff; }
+.nota { min-height: 38px; font-size: 0.9rem; }
+.fuente { color: var(--mya-apagado); font-size: 0.78rem; }
+.nav-sistemas { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
+.atajos { color: var(--mya-apagado); font-size: 0.82rem; margin-top: 0.8rem; }
+kbd { font-family: var(--f-mono); border: 1px solid var(--mya-linea-2); border-radius: 4px; padding: 0 0.3rem; font-size: 0.8rem; }
+@media (hover: none) { .atajos { display: none; } }

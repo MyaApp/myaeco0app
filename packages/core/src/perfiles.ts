@@ -7,6 +7,7 @@ export type Capa = 'direccion' | 'jefe' | 'tecnico' | 'conductor' | 'conductor_f
 export type Modulo =
   | 'vehiculos'
   | 'diagnosis'
+  | 'plantilla'
   | 'ordenes'
   | 'presupuestos'
   | 'cerrar_reparacion'
@@ -38,7 +39,7 @@ export const PERFILES: Record<PerfilId, Perfil> = {
     capa: 'direccion',
     descripcion: 'Visión completa: taller, finanzas, sociedad y MEHA.',
     modulos: [
-      'vehiculos', 'diagnosis', 'ordenes', 'presupuestos', 'cerrar_reparacion', 'informe_80',
+      'plantilla', 'vehiculos', 'diagnosis', 'ordenes', 'presupuestos', 'cerrar_reparacion', 'informe_80',
       'documentos', 'registro_vin', 'finanzas', 'cap_table', 'meha', 'compliance', 'asistente',
     ],
     alcanceVehiculos: 'todos',
@@ -49,7 +50,7 @@ export const PERFILES: Record<PerfilId, Perfil> = {
     capa: 'jefe',
     descripcion: 'Diagnosis, órdenes, presupuestos y cierre de reparaciones.',
     modulos: [
-      'vehiculos', 'diagnosis', 'ordenes', 'presupuestos', 'cerrar_reparacion', 'informe_80',
+      'plantilla', 'vehiculos', 'diagnosis', 'ordenes', 'presupuestos', 'cerrar_reparacion', 'informe_80',
       'documentos', 'registro_vin', 'asistente',
     ],
     alcanceVehiculos: 'todos',
@@ -59,7 +60,7 @@ export const PERFILES: Record<PerfilId, Perfil> = {
     nombre: 'Técnico en prácticas',
     capa: 'tecnico',
     descripcion: 'Recepción, toma de datos y diagnosis guiada (M1–M12). No cierra reparaciones.',
-    modulos: ['vehiculos', 'diagnosis', 'ordenes', 'registro_vin', 'asistente'],
+    modulos: ['plantilla', 'vehiculos', 'diagnosis', 'ordenes', 'registro_vin', 'asistente'],
     alcanceVehiculos: 'todos',
   },
   cliente: {

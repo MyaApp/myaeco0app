@@ -43,6 +43,7 @@ Sin `DATABASE_URL` la API arranca igual y guarda los vehículos en memoria.
 | «Verificado» solo con Launch antes y después (mismo VIN) + 6 fotos | ✅ API |
 | Comprobación de tensión (12,5–13,5 V reposo, < 14,8 V marcha, > 18 V sobretensión) | ✅ Core |
 | Ficha técnica del vehículo: causa raíz en cascada, plan por fases con puertas, medidas de tensión, DTC por sistema, presupuesto y pendientes (primer caso: BMW E90 3833 DXH) | ✅ web |
+| Pantalla del técnico (guía de Salva): Mi cola, ruta por sistemas (causa raíz primero; si no arranca, inmovilizador/encendido/batería/combustible), medidas EN RANGO / FUERA, OK / FALLA, notas, fuente de cada valor, Plan MYA con puertas, atajos J/K, 1/2/3, V | ✅ web |
 | Órdenes de trabajo en la API, importador Launch, informe de 80 vehículos, Documentos, MYAasistente | 🔜 tablas creadas, pantallas pendientes |
 
 ## Endpoints
