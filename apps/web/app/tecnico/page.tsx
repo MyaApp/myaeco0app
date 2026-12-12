@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ordenarRuta } from '@mya/core';
 import { CASOS } from '@/components/casos';
+import { TarjetaLaunch } from '@/components/TarjetaLaunch';
 
 export default function MiCola() {
   return (
@@ -10,6 +11,9 @@ export default function MiCola() {
       <p className="subtitulo">Coches con informe Launch cargado, listos para rellenar la plantilla</p>
       <div className="barra-verde" />
 
+      <TarjetaLaunch />
+
+      <h2 style={{ fontSize: '1.1rem', margin: '1.5rem 0 0.6rem' }}>Expedientes en curso</h2>
       <div className="rejilla">
         {CASOS.map((c) => {
           const activos = c.dtcs.filter((d) => d.estado === 'activo').length;

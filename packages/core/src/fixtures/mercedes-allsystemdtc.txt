@@ -1,0 +1,59 @@
+eyJjdXN0b21lciI6IkNsaWVudGUgZGUgcHJ1ZWJhIiwiTWFrZSI6Ik1lcmNlZGVzLUJlbnogQ1YiLCJNb2RlbCI6InZpdG8gdzYzOSIsIlZpbiI6IldERjYzOTYwMzEzMDAwMDAxIiwidGVzdGVyIjoiU2VyZ2lvIiwidGltZSI6MTc5MDIwMzExMTU1NSwidHlwZSI6MX0= 
+
+Pre-Reparación
+
+Información del vehículo
+
+Matrícula:0000BBB Año:2006 Marca:Mercedes-Benz CV Modelo:vito w639 VIN:WDF63960313000001 Kilometraje:337595 km Versión del software del vehículo:V22.00
+
+Hora prueba:2026-09-24 00:37:16
+
+Técnicos:Sergio
+
+Nombre del Cliente:Cliente de prueba
+
+System fault code Pre-Reparación
+
+The following systems is abnormal:
+
+ECM - Módulo de Control del Motor (CDI4) Cilindro
+
+DTC (3)
+
+1.2136 El componente R9/10 (Bujía de incandescencia, cilindro 4) no funciona perfectamente. MEMORIZADO
+
+2.2043 La señal del componente B6/1 (Transmisor Hall del árbol de levas) es errónea. MEMORIZADO
+
+3.2051 Vigilancia de la presión del rail a través de MEMORIZADO la válvula reguladora de presión . ESP - Programa Electrónico de Estabilidad
+
+DTC (2)
+
+1.6800 Regulación ABS MEMORIZADO
+
+2.6808 Regulación ESP MEMORIZADO
+
+SAM - Módulo de Adquisición y Actuación de Señal
+
+DTC (3)
+
+1.B1000-002 Componente E1e2 (Luces cortas) en módulo E1 (Unidad del faro delantero izquierdo) es defectuoso. Corto circuito a positivo o circuito abierto
+
+Almacenado
+
+2.80,90,34,32(P3432) Por favor, consulte el manual Almacenado
+
+3.B103B-001 El suministro de voltaje del componente N10 (Señal de adquisición y modulo de actuación (SAM)) es defectuoso. Bajo voltaje
+
+Almacenado
+
+SRS - Sistema de Restricción Inflable Suplementario
+
+DTC (1)
+
+1.9393 El circuito de encendido con el componente R12/34 (Fulminante tensor de cinturón para acompañante, centro) tiene Cortocircuito contra masa.
+
+MEMORIZADO
+
+Términos de uso
+
+Este informe de prueba es solo de referencia.

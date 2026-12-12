@@ -158,3 +158,9 @@ vite.config.ts.timestamp-*
 
 # Next.js (generado automáticamente)
 next-env.d.ts
+
+# Originales de informes Launch importados
+almacen/
+
+# Generado por Next.js en cada build
+apps/web/AGENTS.md

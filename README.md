@@ -44,7 +44,10 @@ Sin `DATABASE_URL` la API arranca igual y guarda los vehículos en memoria.
 | Comprobación de tensión (12,5–13,5 V reposo, < 14,8 V marcha, > 18 V sobretensión) | ✅ Core |
 | Ficha técnica del vehículo: causa raíz en cascada, plan por fases con puertas, medidas de tensión, DTC por sistema, presupuesto y pendientes (primer caso: BMW E90 3833 DXH) | ✅ web |
 | Pantalla del técnico (guía de Salva): Mi cola, ruta por sistemas (causa raíz primero; si no arranca, inmovilizador/encendido/batería/combustible), medidas EN RANGO / FUERA, OK / FALLA, notas, fuente de cada valor, Plan MYA con puertas, atajos J/K, 1/2/3, V | ✅ web |
-| Órdenes de trabajo en la API, importador Launch, informe de 80 vehículos, Documentos, MYAasistente | 🔜 tablas creadas, pantallas pendientes |
+| Launch X-431 → Drive → plantilla: revisión de Drive cada 5 min, «Buscar ahora», «Importar Launch» a mano, SHA-256 del original, VIN sin confirmar → no se une al vehículo | ✅ API + web |
+| Lector de informes Launch (AllSystemDTC y Códigodeerror): estados Corriente/Historia/MEMORIZADO…, millas → km, sistema propuesto por descripción, centralita o prefijo | ✅ Core |
+| MYAasistente: botón y Alt+A, voz (micrófono y lectura en voz alta), guía por voz al navegar, órdenes de la guía sin IA, preguntas con IA configurable (anthropic / gemini) | ✅ |
+| Órdenes de trabajo en la API, FlujodeDatos y Multiple VIN, informe de 80 vehículos, Documentos | 🔜 |
 
 ## Endpoints
 
@@ -56,6 +59,18 @@ Sin `DATABASE_URL` la API arranca igual y guarda los vehículos en memoria.
 | GET | `/api/vehiculos`, `/api/vehiculos/:vin` | vehiculos |
 | POST | `/api/vehiculos` | registro_vin |
 | POST | `/api/vehiculos/:vin/verificacion` | cerrar_reparacion |
+| GET | `/api/launch/estado`, `/api/launch/informes`, `/api/launch/informes/:id` | plantilla |
+| POST | `/api/launch/buscar` (Buscar ahora) · `/api/launch/importar` (cuerpo `application/pdf`) | plantilla |
+| GET · POST | `/api/asistente/estado` · `/api/asistente/preguntar` | asistente |
+
+## Launch → Drive
+
+1. En Google Cloud, crea una cuenta de servicio y descarga su JSON.
+2. Comparte la carpeta de Drive donde el Launch guarda los informes con el correo de la cuenta (solo lectura).
+3. Pon `GOOGLE_SERVICE_ACCOUNT_JSON` y `LAUNCH_DRIVE_FOLDER_ID` en `.env`.
+4. El servidor necesita `pdftotext` (paquete `poppler-utils`).
+
+Los PDF originales se guardan en `ALMACEN_INFORMES_DIR` con su SHA-256 y no se suben al repositorio.
 
 ## ⚠️ Antes de producción
 

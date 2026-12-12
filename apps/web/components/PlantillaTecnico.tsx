@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   estadoPlan,
@@ -10,7 +10,8 @@ import {
   type RegistroSistema,
   type ResultadoMedida,
 } from '@mya/core';
-import type { Caso } from './casos';
+import type { CasoPlantilla } from './casos';
+import { Asistente, hablar, leerPrefsVoz } from './Asistente';
 
 type Notas = Record<string, string>;
 interface Guardado {
@@ -35,9 +36,9 @@ const RESULTADO: Record<ResultadoMedida, { texto: string; clase: string }> = {
   sin_medida: { texto: '—', clase: '' },
 };
 
-export function PlantillaTecnico({ caso }: { caso: Caso }) {
+export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { caso: CasoPlantilla; clave?: string; conFicha?: boolean }) {
   const router = useRouter();
-  const clave = `mya:plantilla:${caso.vehiculo.vin}`;
+  const clave = claveProp ?? `mya:plantilla:${caso.vehiculo.vin}`;
   const [g, setG] = useState<Guardado>({ registros: {}, notas: {}, noArranca: false, actual: null, fase: {} });
   const [cargado, setCargado] = useState(false);
 
@@ -135,6 +136,23 @@ export function PlantillaTecnico({ caso }: { caso: Caso }) {
     return () => window.removeEventListener('keydown', tecla);
   }, [idx, ruta, ir, verFase, router]);
 
+  // Guía por voz al navegar: al cambiar de sistema dice dónde estás y qué toca.
+  const siguienteComprobacion = () => {
+    const c = sis.comprobaciones.find((x) => (x.tipo === 'medida' ? reg.medidas[x.id] === undefined : !reg.checks[x.id]));
+    if (!c) return `En ${actual} ya está todo apuntado. ${plan.puerta ?? ''}`;
+    const rango = c.min !== undefined || c.max !== undefined ? `, entre ${c.min ?? '…'} y ${c.max ?? '…'} ${c.unidad ?? ''}` : '';
+    return `${c.texto}${rango}.`;
+  };
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    if (primeraVez.current) {
+      primeraVez.current = false;
+      return;
+    }
+    if (leerPrefsVoz().guiaAlNavegar) hablar(`Estás en ${actual}. Toca: ${siguienteComprobacion()}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actual]);
+
   const terminados = ruta.filter((s) => {
     const p = caso.plantilla.find((x) => x.sistema === s)!;
     return estadoPlan(p.comprobaciones, g.registros[s] ?? vacio()).terminado;
@@ -164,7 +182,7 @@ export function PlantillaTecnico({ caso }: { caso: Caso }) {
 
       {/* Sistema actual */}
       <section className="tarjeta" aria-labelledby="sis-tit">
-        <span className="etiqueta">Sistema {idx + 1} de {ruta.length} · fases {sis.fases.join(', ')}</span>
+        <span className="etiqueta">Sistema {idx + 1} de {ruta.length}{sis.fases.length ? ` · fases ${sis.fases.join(', ')}` : ''}</span>
         <h2 id="sis-tit" style={{ fontSize: '1.5rem' }}>{actual}</h2>
         <ul className="lista-mya">
           <li><strong>Pieza:</strong> {sis.componente}</li>
@@ -172,7 +190,7 @@ export function PlantillaTecnico({ caso }: { caso: Caso }) {
         </ul>
         {dtcs.length > 0 && (
           <p style={{ margin: '0.6rem 0' }}>
-            {dtcs.map((d) => <span key={d.codigo} className={`chip ${d.estado}`} title={d.descripcion}>{d.codigo}</span>)}
+            {dtcs.map((d, k) => <span key={`${d.codigo}-${k}`} className={`chip ${d.estado}`} title={d.descripcion}>{d.codigo}</span>)}
           </p>
         )}
         {sis.aviso && <div className="puerta"><strong>⚠ </strong>{sis.aviso}</div>}
@@ -266,11 +284,54 @@ export function PlantillaTecnico({ caso }: { caso: Caso }) {
 
         <div className="nav-sistemas">
           <button className="boton secundario" disabled={idx === 0} onClick={() => ir(ruta[idx - 1])}>← Anterior</button>
-          <a href={`/vehiculos/${caso.vehiculo.vin}#fase-${sis.fases[0]}`} className="etiqueta">Ver en el plan de taller</a>
+          {conFicha && sis.fases[0] && (
+            <a href={`/vehiculos/${caso.vehiculo.vin}#fase-${sis.fases[0]}`} className="etiqueta">Ver en el plan de taller</a>
+          )}
           <button className="boton" disabled={idx === ruta.length - 1} onClick={() => ir(ruta[idx + 1])}>Siguiente →</button>
         </div>
       </section>
-      <p className="atajos">Atajos: <kbd>J</kbd>/<kbd>K</kbd> o flechas · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fases · <kbd>V</kbd> volver a Mi cola</p>
+      <Asistente
+        contexto={{
+          vehiculos: [{ matricula: caso.vehiculo.matricula, vin: caso.vehiculo.vin }],
+          sistemas: ruta,
+          comprobaciones: sis.comprobaciones.map((c) => ({ id: c.id, texto: c.texto, tipo: c.tipo })),
+        }}
+        datos={{
+          vehiculo: { marca: caso.vehiculo.marca, modelo: caso.vehiculo.modelo, km: caso.vehiculo.km ?? null },
+          sistema: actual,
+          fase: faseVista,
+          dtcs: caso.dtcs.map((d) => ({ codigo: d.codigo, descripcion: d.descripcion, ecu: d.ecu, estadoLiteral: d.estadoLiteral, sistema: d.sistema })),
+        }}
+        acciones={{
+          irSistema: (s) => {
+            ir(s);
+            return `Vamos a ${s}.`;
+          },
+          fase: (f) => {
+            if (ORDEN.indexOf(f) > ORDEN.indexOf(faseMaxima)) return `Aún no puedes pasar a ${f}. ${bloqueoReparar ?? plan.puerta ?? ''}`;
+            verFase(f);
+            return `Fase ${f}.`;
+          },
+          apuntar: (id, valor) => {
+            const c = sis.comprobaciones.find((x) => x.id === id)!;
+            actualizar({ medidas: { ...reg.medidas, [id]: valor } });
+            const r = evaluarMedida(c, valor);
+            return `Apuntado ${String(valor).replace('.', ',')} ${c.unidad ?? ''} en ${c.texto}: ${RESULTADO[r].texto}.`;
+          },
+          leerSiguiente: siguienteComprobacion,
+          porDondeEmpiezo: () => {
+            const primero = ruta[0];
+            const motivo = (caso.causaRaizSistemas ?? []).includes(primero)
+              ? 'porque es la causa raíz'
+              : g.noArranca
+                ? 'porque el coche no arranca'
+                : 'porque es el que tiene los avisos más graves';
+            return `Empieza por ${primero}, ${motivo}. Te llevo allí.`;
+          },
+          alPorDondeEmpiezo: () => ir(ruta[0]),
+        }}
+      />
+      <p className="atajos">Atajos: <kbd>J</kbd>/<kbd>K</kbd> o flechas · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fases · <kbd>V</kbd> volver a Mi cola · <kbd>Alt</kbd>+<kbd>A</kbd> MYAasistente</p>
     </>
   );
 }

@@ -14,7 +14,7 @@ for (const archivo of readdirSync(join(raiz, 'datos', 'casos')).filter((f) => f.
     `-- Generado desde datos/casos/${archivo}. No editar a mano.`,
     'BEGIN;',
     `INSERT INTO vehiculos (vin, matricula, marca, modelo, km) VALUES (${q(v.vin)}, ${q(v.matricula)}, ${q(v.marca)}, ${q(v.modelo)}, ${q(v.km)}) ON CONFLICT (vin) DO NOTHING;`,
-    `WITH inf AS (INSERT INTO informes_launch (vin, momento, equipo, km_informe, unidad_km, fecha) VALUES (${q(v.vin)}, 'pre', ${q(c.informePre.equipo)}, ${q(v.kmInforme)}, ${q(v.unidadInforme)}, ${q(c.informePre.fecha)}) RETURNING id)`,
+    `WITH inf AS (INSERT INTO informes_launch (vin, vehiculo_vin, vehiculo_match, origen, momento, equipo, km_informe, unidad_km, fecha) VALUES (${q(v.vin)}, ${q(v.vin)}, 'ok', 'semilla', 'pre', ${q(c.informePre.equipo)}, ${q(v.kmInforme)}, ${q(v.unidadInforme)}, ${q(c.informePre.fecha)}) RETURNING id)`,
     'INSERT INTO dtcs (informe_id, codigo, descripcion, ecu, sistema, sistema_confirmado, estado, estado_literal) VALUES',
     c.dtcs
       .map((d) => `  ((SELECT id FROM inf), ${q(d.codigo)}, ${q(d.descripcion)}, ${q(d.ecu)}, ${q(d.sistema)}, ${d.sistemaConfirmado}, ${q(d.estado)}, ${q(d.estadoLiteral)})`)

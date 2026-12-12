@@ -1,0 +1,125 @@
+eyJjb3VudHJ5IjoiIiwiY3VzdG9tZXIiOiJDbGllbnRlIGRlIHBydWViYSIsIk1ha2UiOiJWVyIsIk1vZGVsIjoiZ29sZiBWIiwic2lnbmF0dXJlIjowLCJzb2Z0cGFja2FnZUlkIjoiVlciLCJ0ZXN0ZXIiOiJTYWx2YSAiLCJ0aW1lIjoxNzk2NzUzMTg2MDc3LCJ0eXBlIjoxLCJWaW4iOiJXVldaWloxS1o4VzAwMDAwMSJ9 
+
+Pre-Reparación
+
+Información del vehículo
+
+Matrícula:0000AAA Año:2008 Marca:VW Modelo:golf V VIN:WVWZZZ1KZ8W000001 Kilometraje:225570 km Versión del software del vehículo:V29.18
+
+Versión de la aplicación de diagnóstico:V7.00.013
+
+DIAGPATH:la prueba rápida
+
+Observaciones:cambio de distribución, cambio cojinetes cigueñal, y cambio de correas y fluidos.
+
+Organización de Inspección
+
+Nombre del Taller:TALLER DE PRUEBA
+
+Número de Serie:000000000000
+
+Hora prueba:2026-12-08 18:59:39
+
+Técnicos:Salva
+
+Repair Order No:postreparacion
+
+Nombre del Cliente:Cliente de prueba
+
+Observaciones:cambio de distribución, cambio cojinetes cigueñal, y cambio de correas y fluidos.
+
+System fault code Pre-Reparación
+
+The following systems is abnormal:
+
+01 Electrónica del motor
+
+DTC (2)
+
+1.P3102 Motor para mariposa del colector de admisión:no hay señal
+
+2.P0341 Sensor de posición del árbol de levas=\>sensor:Señal no plausible
+
+03 Electrónica de los frenos
+
+INFORME DE DIAGNOSIS DEL VEHÍCULO
+
+Informe creado por
+
+DTC (1)
+
+1.00668 Tensión de a bordo, borne 30 No alcanza el límite inferior
+
+08 Electrónica del aire acondicionado/calefacción
+
+DTC (3)
+
+1.01231 Transm. temperatura del aire, difusor zona reposapiés der. Circuito abierto/circuito corto a positivo
+
+2.00716 Servomotor para la trampilla de recirculación de aire
+
+3.00229 Presión del agente frigorífico No alcanza el límite inferior
+
+09 Centralita eléctrica electrónica
+
+DTC (4)
+
+1.02395 Lámpara de la luz de posición delantera derecha Fallo eléctrica de circuito
+
+2.01502 Lámpara del piloto antiniebla izquierdo Fallo eléctrica de circuito
+
+3.01519 Lámpara de la luz de marcha atrás derecha Fallo eléctrica de circuito
+
+4.01500 Lámpara del faro antiniebla derecho Circuito abierto/circuito corto a positivo
+
+17 Cuadro de Instrumentos
+
+DTC (1)
+
+1.00446 Funcionamiento parcial debido a subtensión No alcanza el límite inferior
+
+42 Electrónica puerta conductor
+
+DTC (3)
+
+1.01552 Motor de cierre centralizado, puerta del conductor, LOCK Fallo eléctrica de circuito
+
+2.00928 Unidad de cierre del cierre centralizado:lado cond. Señal increíble
+
+3.00131 Iluminación manilla ext. puerta/piloto retrovisor, conductor Fallo eléctrica de circuito
+
+44 Dirección asistida
+
+DTC (1)
+
+1.00778 Transmisor del ángulo de giro del volante de dirección
+
+55 Regulación del alcance de luces
+
+DTC (1)
+
+1.00070 Tensión de la batería de arranque No alcanza el límite inferior
+
+56 Radio
+
+DTC (1)
+
+1.00857 Cambiador de CD Sin señal/comunicación
+
+Los siguientes sistemas son OK:
+
+1.15 Airbag
+
+2.16 Electrónica de la columna de dirección
+
+3.19 Interfaz de diagnosis para bus de datos
+
+4.25 Inmovilizador
+
+5.46 Módulo central del sistema de confort
+
+6.52 Electrónica puerta acompañante
+
+Términos de uso
+
+Este informe de prueba es solo de referencia para la prueba y el mantenimiento del vehículo. ¡y LAUNCH no será responsable de los accidentes y fallos que se deriven de ellos\!

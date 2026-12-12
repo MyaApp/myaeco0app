@@ -1,0 +1,89 @@
+eyJpc1VwbG9hZE9iZmNtIjpmYWxzZSwiTWFrZSI6IkJNVyIsIk1vZGVsIjoiMzIwZCIsInNpZ25hdHVyZSI6MCwic29mdHBhY2thZ2VJZCI6IkJNVyIsInRpbWUiOjAsInR5cGUiOjQzODUsIlZpbiI6IldCQVZDMzEwMTBWQzQzNzE5In0= 
+
+Información del vehículo
+
+Matrícula:
+
+Año:2006.02
+
+Marca:BMW
+
+Modelo:320d
+
+VIN:WBAVC31010VC43719
+
+Kilometraje:275706 miles
+
+Hora de la prueba:2026-01-29 01:39:52AM
+
+Versión del software del vehículo:V51.66
+
+Versión de la aplicación de diagnóstico:V7.00.009
+
+Operación del usuario:Seleccionar Automáticamente \> Seleccionar Sistema \> Driver \> CAS (Sistema de acceso al coche - CAS/FEM/BDC) Seleccionar Automáticamente \> Seleccionar Sistema \> Carrocería \> FRM (Módulo del hueco de los pies)Código de error
+
+Código de Descripción Estado
+
+A0BE CAS: Borne 15 salida 1 Corriente
+
+A0BF CAS: Borne 15 salida 2 Corriente
+
+A0C0 CAS: Borne 15 salida 3 Corriente
+
+4A27 DDE: Sensor inteligente de la batería, comunicación Corriente
+
+A6CF JBE: Sensor AUC Historia
+
+9C69 JBE: Potenciómetro chapaleta temperatura variada en el fondo Corriente
+
+A6D1 JBE: Bomba adicional de agua Corriente
+
+A669 FZD: Luz interior delantera Corriente
+
+A66E FZD: Luz interior trasera Corriente
+
+931B KOMBI: Sensor de temperatura exterior Corriente
+
+A3B2 Mensaje erróneo (estado de borne, 0x130), receptor KOMBI, transmisor CAS Historia
+
+Histórico de diagnosis Informe creado por
+
+9CB6 FRM: Rotura de la bobina de regulación del alcance de las luces Corriente
+
+9CBB FRM: Defecto de cortocircuito 2 Historia
+
+9CBC FRM: Defecto de cortocircuito 1 Corriente
+
+9CBD FRM: Comunicación con el controlador del motor paso a paso izquierdo, interferida Historia
+
+9CBE FRM: Comunicación con el controlador del motor paso a paso derecho, interferida Historia
+
+9308 FRM: Luz de carretera izquierda defectuosa, E92/E93: luz de doblar a la izquierda defectuosa Historia
+
+9309 FRM: Luz de carretera derecha defectuosa, E92/E93: luz de doblar a la derecha defectuosa Corriente
+
+930A FRM: Luz de cruce izq., def. Corriente
+
+930B FRM: Luz de cruce der., def. Historia
+
+930C FRM: Luz de delimitación lateral izquierda defectuosa Corriente
+
+930D FRM: Luz de delimitación lateral derecha defectuosa Corriente
+
+9312 FRM: Indicador de dirección de marcha trasero izquierdo, defectuoso Corriente
+
+9313 FRM: Indicador de dirección de marcha trasero derecho, defectuoso Corriente
+
+9316 FRM: Luz freno izq., def. Historia
+
+9317 FRM: Luz freno der., def. Historia
+
+931B FRM: Luz piloto izquierda 2, defectuosa Historia
+
+931D FRM: Luz de matrícula, def. Historia
+
+E72D Mensaje (estado válvula compresor del aire acondicionado, 2D6, (1E2 E87) ) erróneo, receptor IHKA, transmisor CCC/MASK/RAD2 Historia
+
+9CBD FRM: Comunicación con el controlador del motor paso a paso izquierdo, interferida Corriente
+
+9CBE FRM: Comunicación con el controlador del motor paso a paso derecho, interferida Corriente
