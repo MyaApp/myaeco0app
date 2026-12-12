@@ -30,6 +30,11 @@ npm run db:seed               # carga los expedientes de datos/casos en PostgreS
 
 Sin `DATABASE_URL` la API arranca igual y guarda los vehículos en memoria.
 
+## Instalar como app
+
+La web es instalable (PWA: manifiesto, iconos con el emblema y service worker). Cómo instalarla, cómo levantarla entera
+con `docker compose --profile completo up -d --build` y cómo publicarla en Render: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
 ## Qué hace ya
 
 | Pieza | Estado |
@@ -77,4 +82,3 @@ Los PDF originales se guardan en `ALMACEN_INFORMES_DIR` con su SHA-256 y no se s
 - **Autenticación**: el perfil llega ahora en la cabecera `x-mya-perfil` (solo para desarrollo). Hay que poner login real y sacar el perfil del usuario autenticado.
 - **Filtrado por datos**: cliente y flotas aún no tienen pantallas; cuando las tengan, la API debe filtrar por `propietario` / `organizacion`.
 - **Por confirmar en el canon**: qué sistemas cuentan como «seguridad» y «motor» en MYA-HS v1 (`categoria_por_sistema`) y cómo se calculan las penalizaciones de mantenimiento y antigüedad (ahora se introducen a mano).
-- **Marca**: copia `emblema.png` y `logo.jpg` en `apps/web/public/brand/`.
