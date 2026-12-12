@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Get,
   NotFoundException,
@@ -23,7 +24,6 @@ import {
   transicionesPosibles,
   vinValido,
   type EstadoTarea,
-  type Expediente,
   type LineaManoObra,
   type LineaPieza,
   type OrdenTrabajo,
@@ -31,6 +31,7 @@ import {
   type Resultado,
 } from '@mya/core';
 import { PerfilActual, RequiereModulo } from '../comun/perfil.guard.js';
+import { InformesRepositorio } from '../launch/informes.repositorio.js';
 import { VehiculosRepositorio } from '../vehiculos/vehiculos.repositorio.js';
 import { OrdenesRepositorio } from './ordenes.repositorio.js';
 
@@ -49,6 +50,7 @@ export class OrdenesController {
   constructor(
     private readonly repo: OrdenesRepositorio,
     private readonly vehiculos: VehiculosRepositorio,
+    private readonly informes: InformesRepositorio,
   ) {}
 
   @Get()
@@ -82,15 +84,22 @@ export class OrdenesController {
     const fases = this.validarFases(body?.fases ?? []);
     const plantilla = Array.isArray(body?.plantilla) ? body.plantilla : [];
     const ahora = new Date().toISOString();
-    const orden = crearOrden({
-      codigo: await this.repo.siguienteCodigo(new Date().getFullYear()),
-      vin,
-      tecnico: body?.tecnico?.trim() || null,
-      tareas: tareasDesdeFases(fases, plantilla),
-      perfil,
-      ahora,
-    });
-    return this.vista(await this.repo.crear(orden), perfil);
+    // Dos altas a la vez pueden sacar el mismo código: se reintenta con el siguiente.
+    for (let intento = 0; ; intento++) {
+      const orden = crearOrden({
+        codigo: await this.repo.siguienteCodigo(new Date().getFullYear()),
+        vin,
+        tecnico: body?.tecnico?.trim() || null,
+        tareas: tareasDesdeFases(fases, plantilla),
+        perfil,
+        ahora,
+      });
+      try {
+        return this.vista(await this.repo.crear(orden), perfil);
+      } catch (e) {
+        if ((e as { code?: string }).code !== '23505' || intento >= 4) throw e;
+      }
+    }
   }
 
   /** Calcula el presupuesto con MYA Core y pasa la orden a «presupuestada». */
@@ -120,12 +129,22 @@ export class OrdenesController {
     return this.aplicar(codigo, perfil, (o, ahora) => cambiarEstado(o, destino, { perfil, ahora }));
   }
 
-  /** Cierre: todas las tareas hechas + Launch antes y después con el mismo VIN + 6 fotos. Marca el vehículo verificado. */
+  /**
+   * Cierre: todas las tareas hechas + Launch antes y después con el mismo VIN + 6 fotos. Marca el vehículo verificado.
+   * Del cliente solo se toma el id de cada informe: el VIN y la fase salen del informe guardado, nunca del cuerpo.
+   */
   @Post(':codigo/cerrar')
   @RequiereModulo('cerrar_reparacion')
-  async cerrar(@Param('codigo') codigo: string, @Body() body: Omit<Expediente, 'vin'>, @PerfilActual() perfil: PerfilId) {
-    const expediente = { ...body, fotos: Array.isArray(body?.fotos) ? body.fotos : [] };
-    const vista = await this.aplicar(codigo, perfil, (o, ahora) => cambiarEstado(o, 'cerrada', { perfil, ahora, expediente }));
+  async cerrar(
+    @Param('codigo') codigo: string,
+    @Body() body: { informeLaunchPre?: { id?: string } | null; informeLaunchPost?: { id?: string } | null; fotos?: string[] },
+    @PerfilActual() perfil: PerfilId,
+  ) {
+    const { expediente, noRegistrados } = await this.informes.expediente(body);
+    const vista = await this.aplicar(codigo, perfil, (o, ahora) => {
+      const r = cambiarEstado(o, 'cerrada', { perfil, ahora, expediente });
+      return r.ok || !noRegistrados.length ? r : { ...r, faltan: [...noRegistrados, ...(r.faltan ?? [])] };
+    });
     await this.vehiculos.marcarVerificado(vista.vin);
     return vista;
   }
@@ -163,7 +182,9 @@ export class OrdenesController {
     const antes = await this.cargar(codigo);
     const r = cambio(antes, new Date().toISOString());
     if (!r.ok) throw new UnprocessableEntityException({ statusCode: 422, message: r.motivo, faltan: r.faltan ?? [] });
-    return this.vista(await this.repo.guardar(r.orden, antes), perfil);
+    const guardada = await this.repo.guardar(r.orden, antes);
+    if (!guardada) throw new ConflictException('La orden ha cambiado mientras tanto: recárgala y vuelve a intentarlo.');
+    return this.vista(guardada, perfil);
   }
 
   /** La orden más lo que la pantalla necesita: progreso, bloqueos y qué puede hacer este perfil. */

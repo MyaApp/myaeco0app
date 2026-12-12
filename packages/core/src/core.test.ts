@@ -142,6 +142,33 @@ describe('verificación', () => {
     });
     expect(r.verificado).toBe(false);
   });
+  it('no acepta el mismo informe como previo y posterior', () => {
+    const r = comprobarVerificacion({
+      vin,
+      fotos: ['1', '2', '3', '4', '5', '6'],
+      informeLaunchPre: { id: 'a', vin },
+      informeLaunchPost: { id: 'a', vin },
+    });
+    expect(r.verificado).toBe(false);
+    expect(r.faltan.some((f) => f.includes('son el mismo'))).toBe(true);
+  });
+  it('exige que la fase guardada del informe cuadre (pre antes, post después)', () => {
+    const fotos = ['1', '2', '3', '4', '5', '6'];
+    const mal = comprobarVerificacion({
+      vin,
+      fotos,
+      informeLaunchPre: { id: 'a', vin, fase: 'post' },
+      informeLaunchPost: { id: 'b', vin, fase: 'diagnostico' },
+    });
+    expect(mal.faltan).toHaveLength(2);
+    const bien = comprobarVerificacion({
+      vin,
+      fotos,
+      informeLaunchPre: { id: 'a', vin, fase: 'pre' },
+      informeLaunchPost: { id: 'b', vin, fase: 'post' },
+    });
+    expect(bien.verificado).toBe(true);
+  });
   it('valida VIN y tensiones', () => {
     expect(vinValido(vin)).toBe(true);
     expect(vinValido('WBAVC31010VC4371O')).toBe(false);

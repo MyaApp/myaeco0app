@@ -49,9 +49,14 @@ export class OrdenesRepositorio {
     return o;
   }
 
-  /** Guarda el estado completo. Si el presupuesto cambia, se añade una fila nueva en `presupuestos`. */
-  async guardar(o: OrdenTrabajo, antes: OrdenTrabajo): Promise<OrdenTrabajo> {
+  /**
+   * Guarda el estado completo. Si el presupuesto cambia, se añade una fila nueva en `presupuestos`.
+   * Control de concurrencia: cada cambio añade un evento al historial, así que su longitud hace de versión.
+   * Si otro cambio se ha guardado entre medias, no se pisa: devuelve null.
+   */
+  async guardar(o: OrdenTrabajo, antes: OrdenTrabajo): Promise<OrdenTrabajo | null> {
     if (!this.db.pool) {
+      if ((this.memoria.get(o.codigo)?.historial.length ?? -1) !== antes.historial.length) return null;
       this.memoria.set(o.codigo, o);
       return o;
     }
@@ -60,9 +65,16 @@ export class OrdenesRepositorio {
       await cliente.query('BEGIN');
       const { rows } = await cliente.query(
         `UPDATE ordenes_trabajo SET estado=$2, tecnico=$3, senior=$4, tareas=$5, tension=$6, historial=$7, cerrada_en=$8
-         WHERE codigo=$1 RETURNING id`,
-        [o.codigo, o.estado, o.tecnico, o.senior, JSON.stringify(o.tareas), JSON.stringify(o.tension), JSON.stringify(o.historial), o.cerradaEn],
+         WHERE codigo=$1 AND jsonb_array_length(historial) = $9 RETURNING id`,
+        [
+          o.codigo, o.estado, o.tecnico, o.senior, JSON.stringify(o.tareas), JSON.stringify(o.tension), JSON.stringify(o.historial),
+          o.cerradaEn, antes.historial.length,
+        ],
       );
+      if (!rows[0]) {
+        await cliente.query('ROLLBACK');
+        return null;
+      }
       const p = o.presupuesto;
       if (p && p !== antes.presupuesto) {
         await cliente.query(
@@ -76,6 +88,10 @@ export class OrdenesRepositorio {
            WHERE id = (SELECT id FROM presupuestos WHERE orden_id = $1 ORDER BY creado_en DESC, id DESC LIMIT 1)`,
           [rows[0].id],
         );
+      }
+      // El vehículo queda verificado en la misma transacción que el cierre.
+      if (o.estado === 'cerrada' && antes.estado !== 'cerrada') {
+        await cliente.query('UPDATE vehiculos SET verificado = true WHERE vin = $1', [o.vin]);
       }
       await cliente.query('COMMIT');
       return o;

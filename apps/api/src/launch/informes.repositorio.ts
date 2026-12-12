@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { InformeLaunch } from '@mya/core';
+import type { Expediente, InformeLaunch } from '@mya/core';
 import { BaseDatosService } from '../base-datos/base-datos.service.js';
 
 export type Match = 'ok' | 'nuevo' | 'pendiente';
@@ -132,6 +132,7 @@ export class InformesRepositorio {
 
   async porId(id: string): Promise<InformeGuardado | null> {
     if (!this.db.pool) return this.memoria.get(id) ?? null;
+    if (!/^\d{1,18}$/.test(id)) return null; // el id es BIGSERIAL: otro texto haría fallar la consulta
     const { rows } = await this.db.pool.query(
       `SELECT i.*, v.marca, v.modelo FROM informes_launch i LEFT JOIN vehiculos v ON v.vin = i.vehiculo_vin WHERE i.id = $1`,
       [id],
@@ -151,6 +152,37 @@ export class InformesRepositorio {
       observaciones: r.observaciones, dtcs, sistemasOk: r.sistemas_ok, procedencia: { vin: 'source_exact', matricula: 'source_exact', km: 'parsed', fecha: 'parsed' },
       avisos: r.avisos, sha256: r.sha256, nombreArchivo: r.nombre_archivo, origen: r.origen, driveFileId: r.drive_file_id,
       vehiculoMatch: r.vehiculo_match, importadoEn: r.creado_en.toISOString(),
+    };
+  }
+
+  /**
+   * Expediente de verificación a partir de lo que manda la pantalla. Del cuerpo solo se toma el id de cada
+   * informe Launch: el VIN y la fase salen del informe guardado, nunca del cliente.
+   */
+  async expediente(body: {
+    informeLaunchPre?: { id?: string } | null;
+    informeLaunchPost?: { id?: string } | null;
+    fotos?: unknown;
+  }): Promise<{ expediente: Omit<Expediente, 'vin'>; noRegistrados: string[] }> {
+    const noRegistrados: string[] = [];
+    const cargar = async (ref: { id?: string } | null | undefined, nombre: string) => {
+      const id = typeof ref?.id === 'string' ? ref.id.trim() : '';
+      if (!id) return null;
+      const inf = await this.porId(id);
+      if (!inf) {
+        noRegistrados.push(`El informe Launch ${nombre} ${id} no está registrado en el sistema`);
+        return null;
+      }
+      return { id: inf.id, vin: inf.vin ?? '', fase: inf.fase };
+    };
+    const fotos = Array.isArray(body?.fotos) ? body.fotos.filter((f): f is string => typeof f === 'string' && !!f.trim()) : [];
+    return {
+      expediente: {
+        informeLaunchPre: await cargar(body?.informeLaunchPre, 'previo'),
+        informeLaunchPost: await cargar(body?.informeLaunchPost, 'posterior'),
+        fotos,
+      },
+      noRegistrados,
     };
   }
 
