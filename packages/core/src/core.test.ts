@@ -13,6 +13,16 @@ import {
   multiplicar,
   puede,
   vinValido,
+  actualizarTarea,
+  bloqueoTarea,
+  cambiarEstado,
+  crearOrden,
+  progresoOrden,
+  registrarTension,
+  siguienteCodigo,
+  tareasDesdeFases,
+  transicionesPosibles,
+  type OrdenTrabajo,
 } from './index.js';
 
 describe('money', () => {
@@ -235,5 +245,106 @@ describe('ruta con causa raíz confirmada', () => {
       'Red CAN',
       'Carrocería',
     ]);
+  });
+});
+
+describe('órdenes de trabajo', () => {
+  const VIN = 'WBAVC31010VC43719';
+  const AHORA = '2026-12-12T10:00:00.000Z';
+  const fases = [
+    { id: 'T000', titulo: 'Preparación', horas: null, requiere: [], requiereTension: false },
+    { id: 'T001', titulo: 'Regulador', horas: 2, requiere: ['T000'], requiereTension: false },
+    { id: 'T003', titulo: 'Beru', horas: 1.5, requiere: ['T001', 'T999'], requiereTension: true },
+  ];
+  const nueva = (): OrdenTrabajo =>
+    crearOrden({ codigo: 'OT-2026-0001', vin: VIN, perfil: 'jefe', ahora: AHORA, tareas: tareasDesdeFases(fases, [{ sistema: 'Batería', fases: ['T001'] }]) });
+  const presupuestoOk = calcularPresupuesto({ manoObra: [{ descripcion: 'Regulador', horas: 2 }], piezas: [] });
+  const avanzar = (o: OrdenTrabajo, ...destinos: Parameters<typeof cambiarEstado>[1][]) =>
+    destinos.reduce((acc, d) => {
+      const r = cambiarEstado(acc, d, { perfil: 'jefe', ahora: AHORA, presupuesto: presupuestoOk });
+      if (!r.ok) throw new Error(r.motivo);
+      return r.orden;
+    }, o);
+
+  it('numera las órdenes por año sin repetir', () => {
+    expect(siguienteCodigo(2026, ['OT-2026-0145', 'OT-2025-0900'])).toBe('OT-2026-0146');
+    expect(siguienteCodigo(2027, ['OT-2026-0145'])).toBe('OT-2027-0001');
+  });
+
+  it('las tareas salen de las fases sin inventar horas ni dependencias', () => {
+    const o = nueva();
+    expect(o.tareas.map((t) => t.horas)).toEqual([null, 2, 1.5]);
+    expect(o.tareas[1].sistema).toBe('Batería');
+    expect(o.tareas[2].requiere).toEqual(['T001']); // T999 no existe en el plan
+    expect(progresoOrden(o)).toMatchObject({ total: 3, horasPrevistas: 3.5, sinHoras: 1 });
+  });
+
+  it('el técnico en prácticas no presupuesta ni cierra', () => {
+    const o = nueva();
+    expect(transicionesPosibles(o, 'practicas')).toEqual([]);
+    expect(transicionesPosibles(o, 'jefe')).toEqual(['presupuestada']);
+    const r = cambiarEstado(avanzar(o, 'presupuestada', 'aprobada', 'en_curso'), 'cerrada', { perfil: 'practicas', ahora: AHORA });
+    expect(r.ok).toBe(false);
+  });
+
+  it('no se presupuesta con errores ni se aprueba con precios a consultar', () => {
+    const malo = calcularPresupuesto({ manoObra: [{ descripcion: 'X', horas: 1, tarifaEurHora: 55 }], piezas: [] });
+    expect(cambiarEstado(nueva(), 'presupuestada', { perfil: 'jefe', ahora: AHORA, presupuesto: malo }).ok).toBe(false);
+    const provisional = calcularPresupuesto({
+      manoObra: [{ descripcion: 'X', horas: 1 }],
+      piezas: [{ descripcion: 'Regulador', sistema: 'Batería', gama: 'standard', cantidad: 1 }],
+    });
+    const r = cambiarEstado(nueva(), 'presupuestada', { perfil: 'jefe', ahora: AHORA, presupuesto: provisional });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(cambiarEstado(r.orden, 'aprobada', { perfil: 'jefe', ahora: AHORA }).ok).toBe(false);
+  });
+
+  it('no salta estados', () => {
+    expect(cambiarEstado(nueva(), 'en_curso', { perfil: 'ceo', ahora: AHORA }).ok).toBe(false);
+  });
+
+  it('las tareas esperan a la aprobación, a sus dependencias y a la tensión', () => {
+    let o = nueva();
+    expect(bloqueoTarea(o, o.tareas[0])).toMatch(/aprobación/);
+    o = avanzar(o, 'presupuestada', 'aprobada', 'en_curso');
+    expect(bloqueoTarea(o, o.tareas[0])).toBeNull();
+    expect(actualizarTarea(o, 'T001', { estado: 'en_curso' }, { perfil: 'practicas', ahora: AHORA }).ok).toBe(false);
+    for (const id of ['T000', 'T001']) {
+      const r = actualizarTarea(o, id, { estado: 'hecha' }, { perfil: 'practicas', ahora: AHORA });
+      if (!r.ok) throw new Error(r.motivo);
+      o = r.orden;
+    }
+    expect(bloqueoTarea(o, o.tareas[2])).toMatch(/tensión/);
+    const fuera = registrarTension(o, 12.6, 18.4, { perfil: 'practicas', ahora: AHORA });
+    expect(fuera.ok && bloqueoTarea(fuera.orden, fuera.orden.tareas[2])).toMatch(/tensión/);
+    const bien = registrarTension(o, 12.6, 14.1, { perfil: 'practicas', ahora: AHORA });
+    expect(bien.ok && bloqueoTarea(bien.orden, bien.orden.tareas[2])).toBeNull();
+    expect(registrarTension(o, NaN, 14, { perfil: 'practicas', ahora: AHORA }).ok).toBe(false);
+  });
+
+  it('no se reabre una tarea si hay posteriores empezadas', () => {
+    let o = avanzar(nueva(), 'presupuestada', 'aprobada', 'en_curso');
+    for (const id of ['T000', 'T001']) {
+      const r = actualizarTarea(o, id, { estado: 'hecha' }, { perfil: 'jefe', ahora: AHORA });
+      if (r.ok) o = r.orden;
+    }
+    expect(actualizarTarea(o, 'T000', { estado: 'pendiente' }, { perfil: 'jefe', ahora: AHORA }).ok).toBe(false);
+  });
+
+  it('solo se cierra con todo hecho y la verificación completa', () => {
+    let o = avanzar(nueva(), 'presupuestada', 'aprobada', 'en_curso');
+    const exp = {
+      informeLaunchPre: { id: 'a', vin: VIN },
+      informeLaunchPost: { id: 'b', vin: VIN },
+      fotos: ['1', '2', '3', '4', '5', '6'],
+    };
+    const r1 = cambiarEstado(o, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: exp });
+    expect(r1.ok).toBe(false);
+    if (!r1.ok) expect(r1.faltan).toHaveLength(3);
+    o = { ...o, tareas: o.tareas.map((t) => ({ ...t, estado: 'hecha' as const })) };
+    const r2 = cambiarEstado(o, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: { ...exp, fotos: ['1'] } });
+    expect(r2.ok).toBe(false);
+    const r3 = cambiarEstado(o, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: exp });
+    expect(r3.ok && r3.orden.senior).toBe('jefe');
   });
 });

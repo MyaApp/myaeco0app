@@ -9,3 +9,4 @@ export * from './plantilla.js';
 export * from './sistemas.js';
 export * from './launch.js';
 export * from './asistente.js';
+export * from './ordenes.js';
