@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
+import { BarraSesion } from '@/components/BarraSesion';
 import { RegistrarSW } from '@/components/RegistrarSW';
 import './globals.css';
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               MYA Energy <b>Systems</b>
             </span>
           </Link>
+          <BarraSesion />
         </header>
         {children}
         <RegistrarSW />

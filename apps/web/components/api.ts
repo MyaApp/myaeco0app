@@ -2,17 +2,21 @@
 
 import type { InformeLaunch } from '@mya/core';
 import type { CasoPlantilla, DtcCaso, SistemaPlantilla } from './casos';
+import { cerrarSesion, leerSesion } from './sesion';
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 
-/**
- * ⚠️ Provisional: el perfil viaja en una cabecera hasta que haya inicio de sesión real.
- */
-const PERFIL = 'practicas';
-
+/** Llama a la API con la sesión del usuario. El perfil lo decide la API a partir del usuario, no la web. */
 export async function api<T>(ruta: string, init: RequestInit = {}): Promise<T> {
-  const r = await fetch(`${API}${ruta}`, { ...init, headers: { 'x-mya-perfil': PERFIL, ...(init.headers ?? {}) } });
+  const token = leerSesion()?.token;
+  const r = await fetch(`${API}${ruta}`, {
+    ...init,
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers ?? {}) },
+  });
   const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && !ruta.startsWith('/sesion/')) {
+    await cerrarSesion(`/entrar?volver=${encodeURIComponent(location.pathname)}`);
+  }
   if (!r.ok) throw new Error((j as { message?: string }).message ?? `Error ${r.status}`);
   return j as T;
 }
