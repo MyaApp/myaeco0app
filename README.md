@@ -2,6 +2,8 @@
 
 App única del ecosistema **MYAeco0mission S.L.** (MYA Energy Systems): taller, diagnosis, ERP Taller Pro, CRM y MyaApp para clientes y flotas, con **6 perfiles** en una sola aplicación.
 
+> 🔧 Taller, diagnosis y flotas en una sola app · 🤖 Desarrollada junto a Claude: escribe `@claude` en cualquier issue o PR y te responde dentro del proyecto.
+
 ## Estructura
 
 ```
@@ -83,3 +85,17 @@ Los PDF originales se guardan en `ALMACEN_INFORMES_DIR` con su SHA-256 y no se s
 - **Autenticación**: login con usuario y contraseña (`/entrar`, `/api/sesion/*`); el perfil sale del usuario. Detalles en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md#2-inicio-de-sesión).
 - **Filtrado por datos**: cliente y flotas aún no tienen pantallas; cuando las tengan, la API debe filtrar por `propietario` / `organizacion`.
 - **Por confirmar en el canon**: qué sistemas cuentan como «seguridad» y «motor» en MYA-HS v1 (`categoria_por_sistema`) y cómo se calculan las penalizaciones de mantenimiento y antigüedad (ahora se introducen a mano).
+
+## Trabajar con Claude en GitHub
+
+El repositorio tiene a Claude conectado mediante GitHub Actions (`.github/workflows/claude.yml`).
+
+- **Pedir algo:** escribe `@claude` en un issue, un comentario de PR o una revisión, seguido de lo que necesitas. También puedes abrir un issue con la plantilla «Tarea para Claude».
+- **Qué hace:** lee el código, responde en el mismo hilo y, si se lo pides, crea una rama con los cambios y abre un PR para que lo revises.
+- **Reglas que sigue:** las de `CLAUDE.md`: español, reglas de negocio solo en `packages/core/src/mya-rules.ts`, dinero en céntimos, sin inventar DTC, precios ni referencias, y `npm test` + `npm run build` antes de dar algo por terminado.
+- **Quién puede usarlo:** solo personas con permiso de escritura en el repositorio.
+
+**Puesta en marcha (una vez):**
+
+1. Instala la app de Claude en el repositorio: <https://github.com/apps/claude>.
+2. En *Settings → Secrets and variables → Actions*, crea el secreto `ANTHROPIC_API_KEY` (clave de <https://console.anthropic.com>). Si usas una suscripción Claude, crea en su lugar `CLAUDE_CODE_OAUTH_TOKEN` (se genera con `claude setup-token`) y cambia la línea correspondiente del workflow.
