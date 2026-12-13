@@ -26,6 +26,7 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /api/estado
+    preDeployCommand: node apps/api/dist/aplicar-esquema.js # aplica db/init (idempotente) antes de cada despliegue
     disk: # originales de los informes Launch (0,25 $/GB al mes)
       name: mya-launch
       mountPath: /datos/launch

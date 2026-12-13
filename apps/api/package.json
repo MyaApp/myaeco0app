@@ -8,7 +8,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
     "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput & node --watch dist/main.js",
-    "usuario:crear": "node dist/crear-usuario.js"
+    "usuario:crear": "node dist/crear-usuario.js",
+    "esquema:aplicar": "node dist/aplicar-esquema.js ../../db/init"
   },
   "dependencies": {
     "@mya/core": "0.1.0",
