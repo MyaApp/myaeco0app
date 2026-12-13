@@ -42,7 +42,7 @@ docker compose --profile completo up -d --build
 2. Rellenar en el panel (nunca en el repo): `WEB_ORIGIN` (URL de mya-web), `NEXT_PUBLIC_API_URL` (URL de mya-api + `/api`), `ADMIN_EMAIL`, `ADMIN_CLAVE` y, si se usa el asistente con IA, `ASISTENTE_API_KEY`. `SESION_SECRETO` lo genera Render.
    Render pasa las variables al `docker build` como `ARG`, por eso `NEXT_PUBLIC_API_URL` llega a la web al construir.
 3. Cargar el esquema una vez: `psql "$DATABASE_URL" -f db/init/001_esquema.sql` (y las semillas de `db/seed` si se quieren).
-4. Revisar planes y precios en render.com/pricing antes de crear nada.
+4. Coste previsto con `render.yaml` (precios del 13/12/2026): 2 servicios Starter (7 $ + 7 $), PostgreSQL Basic 256 MB (6 $ + 1 GB a 0,30 $) y disco de 1 GB para los informes Launch (0,25 $) = **20,55 $/mes** en el espacio Hobby (0 $), más tráfico por encima de 5 GB/mes. El plan gratuito no sirve: los servicios se duermen a los 15 min y la base de datos gratuita caduca a los 30 días.
 
 Los Dockerfile (`apps/api/Dockerfile`, `apps/web/Dockerfile`) valen igual para Railway, Fly.io o un VPS.
 
