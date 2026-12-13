@@ -22,6 +22,8 @@ COPY --from=construir /app/packages/core/package.json packages/core/
 COPY --from=construir /app/packages/core/dist packages/core/dist
 COPY --from=construir /app/apps/api/package.json apps/api/
 COPY --from=construir /app/apps/api/dist apps/api/dist
+# Esquema SQL: lo aplica `aplicar-esquema.js` antes de cada despliegue
+COPY db/init db/init
 RUN mkdir -p /datos/launch && chown -R node:node /datos
 EXPOSE 4000
 USER node
