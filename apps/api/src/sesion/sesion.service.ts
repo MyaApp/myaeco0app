@@ -1,0 +1,59 @@
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { firmarSesion, verificarSesion, type CargaSesion } from '@mya/core';
+import { randomBytes } from 'node:crypto';
+import { comprobarClave } from './claves.js';
+import { UsuariosRepositorio } from './usuarios.repositorio.js';
+
+const INTENTOS_MAX = 5;
+const VENTANA_MS = 15 * 60 * 1000;
+
+@Injectable()
+export class SesionService {
+  private readonly logger = new Logger('Sesion');
+  private readonly secreto: string;
+  /** Intentos fallidos por correo e IP (en memoria: se reinicia con el servidor). */
+  private readonly fallos = new Map<string, { n: number; desde: number }>();
+  /** Solo para desarrollo local: acepta la cabecera x-mya-perfil sin login. */
+  readonly permitirCabecera = process.env.PERMITIR_PERFIL_CABECERA === 'true';
+
+  constructor(private readonly usuarios: UsuariosRepositorio) {
+    const s = process.env.SESION_SECRETO ?? '';
+    if (s.length >= 32) {
+      this.secreto = s;
+    } else {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('Falta SESION_SECRETO (mínimo 32 caracteres) en producción.');
+      }
+      this.secreto = randomBytes(32).toString('hex');
+      this.logger.warn('Sin SESION_SECRETO: secreto temporal (las sesiones caducan al reiniciar).');
+    }
+    if (this.permitirCabecera) this.logger.warn('PERMITIR_PERFIL_CABECERA=true: solo para desarrollo, nunca en Internet.');
+  }
+
+  async entrar(email: string, clave: string, ip: string) {
+    const claveFallos = `${String(email).trim().toLowerCase()}|${ip}`;
+    const f = this.fallos.get(claveFallos);
+    if (f && Date.now() - f.desde < VENTANA_MS && f.n >= INTENTOS_MAX) {
+      throw new UnauthorizedException('Demasiados intentos. Espera 15 minutos.');
+    }
+    const u = typeof email === 'string' && typeof clave === 'string' ? await this.usuarios.porEmail(email) : null;
+    const ok = u?.activo && (await comprobarClave(clave, u.claveHash));
+    if (!u || !ok) {
+      const actual = f && Date.now() - f.desde < VENTANA_MS ? f : { n: 0, desde: Date.now() };
+      this.fallos.set(claveFallos, { n: actual.n + 1, desde: actual.desde });
+      throw new UnauthorizedException('Correo o contraseña incorrectos.');
+    }
+    this.fallos.delete(claveFallos);
+    const token = await firmarSesion({ sub: u.id, perfil: u.perfil, nombre: u.nombre }, this.secreto);
+    return { token, usuario: { nombre: u.nombre, perfil: u.perfil } };
+  }
+
+  /** Valida el token y que el usuario siga activo; el perfil sale de la base de datos. */
+  async validar(token: string | undefined): Promise<CargaSesion | null> {
+    const c = await verificarSesion(token, this.secreto);
+    if (!c) return null;
+    const u = await this.usuarios.porId(c.sub);
+    if (!u || !u.activo) return null;
+    return { ...c, perfil: u.perfil, nombre: u.nombre };
+  }
+}

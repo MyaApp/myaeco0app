@@ -7,18 +7,26 @@ import { DriveService } from './launch/drive.service.js';
 import { InformesRepositorio } from './launch/informes.repositorio.js';
 import { LaunchController } from './launch/launch.controller.js';
 import { LaunchService } from './launch/launch.service.js';
+import { OrdenesController } from './ordenes/ordenes.controller.js';
+import { OrdenesRepositorio } from './ordenes/ordenes.repositorio.js';
 import { PerfilGuard } from './comun/perfil.guard.js';
 import { PerfilesController } from './perfiles/perfiles.controller.js';
 import { PresupuestosController } from './presupuestos/presupuestos.controller.js';
+import { SesionController } from './sesion/sesion.controller.js';
+import { SesionService } from './sesion/sesion.service.js';
+import { UsuariosRepositorio } from './sesion/usuarios.repositorio.js';
 import { SaludController } from './salud/salud.controller.js';
 import { VehiculosController } from './vehiculos/vehiculos.controller.js';
 import { VehiculosRepositorio } from './vehiculos/vehiculos.repositorio.js';
 
 @Module({
-  controllers: [PerfilesController, SaludController, PresupuestosController, VehiculosController, LaunchController, AsistenteController],
+  controllers: [PerfilesController, SesionController, SaludController, PresupuestosController, VehiculosController, LaunchController, AsistenteController, OrdenesController],
   providers: [
     BaseDatosService,
+    UsuariosRepositorio,
+    SesionService,
     VehiculosRepositorio,
+    OrdenesRepositorio,
     DriveService,
     InformesRepositorio,
     LaunchService,

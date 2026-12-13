@@ -8,13 +8,17 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
-import { comprobarVerificacion, vinValido, type Expediente } from '@mya/core';
+import { comprobarVerificacion, vinValido } from '@mya/core';
 import { RequiereModulo } from '../comun/perfil.guard.js';
+import { InformesRepositorio } from '../launch/informes.repositorio.js';
 import { VehiculosRepositorio, type NuevoVehiculo } from './vehiculos.repositorio.js';
 
 @Controller('vehiculos')
 export class VehiculosController {
-  constructor(private readonly repo: VehiculosRepositorio) {}
+  constructor(
+    private readonly repo: VehiculosRepositorio,
+    private readonly informes: InformesRepositorio,
+  ) {}
 
   @Get()
   @RequiereModulo('vehiculos')
@@ -55,10 +59,16 @@ export class VehiculosController {
    */
   @Post(':vin/verificacion')
   @RequiereModulo('cerrar_reparacion')
-  async verificar(@Param('vin') vin: string, @Body() body: Omit<Expediente, 'vin'>) {
+  async verificar(
+    @Param('vin') vin: string,
+    @Body() body: { informeLaunchPre?: { id?: string } | null; informeLaunchPost?: { id?: string } | null; fotos?: string[] },
+  ) {
     const v = await this.repo.buscar(vin.toUpperCase());
     if (!v) throw new NotFoundException(`No hay ningún vehículo con VIN ${vin}`);
-    const resultado = comprobarVerificacion({ ...body, fotos: body?.fotos ?? [], vin: v.vin });
+    // VIN y fase de cada informe salen del informe guardado, no de lo que manda la pantalla.
+    const { expediente, noRegistrados } = await this.informes.expediente(body);
+    const r = comprobarVerificacion({ ...expediente, vin: v.vin });
+    const resultado = noRegistrados.length ? { verificado: false, faltan: [...noRegistrados, ...r.faltan] } : r;
     if (resultado.verificado) await this.repo.marcarVerificado(v.vin);
     return resultado;
   }

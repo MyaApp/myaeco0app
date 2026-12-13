@@ -1,0 +1,49 @@
+# Blueprint de Render (https://render.com/docs/blueprint-spec) para publicar Taller Pro.
+# Login: la API y la web comparten SESION_SECRETO (grupo mya-sesion, generado por Render).
+# El primer usuario (CEO) se crea con ADMIN_EMAIL / ADMIN_CLAVE, que se escriben en el panel.
+# Planes y precios: revisa render.com/pricing antes de crear nada.
+envVarGroups:
+  - name: mya-sesion
+    envVars:
+      - key: SESION_SECRETO
+        generateValue: true
+
+databases:
+  - name: mya-db
+    databaseName: mya
+    user: mya
+    region: frankfurt
+
+services:
+  - type: web
+    name: mya-api
+    runtime: docker
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/estado
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: mya-db, property: connectionString }
+      - key: WEB_ORIGIN
+        sync: false # URL pública de mya-web, p. ej. https://mya-web.onrender.com
+      - fromGroup: mya-sesion
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_CLAVE
+        sync: false # mínimo 10 caracteres; puedes borrarla del panel tras el primer arranque
+      - key: ASISTENTE_PROVEEDOR
+        value: anthropic
+      - key: ASISTENTE_API_KEY
+        sync: false # se escribe en el panel de Render, nunca en el repo
+
+  - type: web
+    name: mya-web
+    runtime: docker
+    region: frankfurt
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
+    envVars:
+      - fromGroup: mya-sesion
+      - key: NEXT_PUBLIC_API_URL
+        sync: false # URL pública de mya-api + /api, p. ej. https://mya-api.onrender.com/api

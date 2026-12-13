@@ -6,6 +6,7 @@ import {
   estadoPlan,
   evaluarMedida,
   ordenarRuta,
+  type Comprobacion,
   type FasePlan,
   type RegistroSistema,
   type ResultadoMedida,
@@ -41,6 +42,8 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
   const clave = claveProp ?? `mya:plantilla:${caso.vehiculo.vin}`;
   const [g, setG] = useState<Guardado>({ registros: {}, notas: {}, noArranca: false, actual: null, fase: {} });
   const [cargado, setCargado] = useState(false);
+  // Texto tal como lo teclea el técnico («13,», «0,»): no se reformatea hasta salir del campo.
+  const [borradores, setBorradores] = useState<Record<string, string>>({});
 
   useEffect(() => {
     try {
@@ -119,23 +122,6 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
   const ir = useCallback((s: string) => setG((p) => ({ ...p, actual: s })), []);
   const verFase = useCallback((f: FasePlan) => setG((p) => ({ ...p, fase: { ...p.fase, [actual]: f } })), [actual]);
 
-  // Atajos de la guía: J/K o flechas para cambiar de sistema, 1/2/3 para la fase, V para volver a la cola.
-  useEffect(() => {
-    const tecla = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement;
-      const escribiendo =
-        el && (['TEXTAREA', 'SELECT'].includes(el.tagName) || (el.tagName === 'INPUT' && !['checkbox', 'radio'].includes((el as HTMLInputElement).type)));
-      if (escribiendo) return;
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if ((e.key === 'j' || e.key === 'ArrowRight') && idx < ruta.length - 1) ir(ruta[idx + 1]);
-      else if ((e.key === 'k' || e.key === 'ArrowLeft') && idx > 0) ir(ruta[idx - 1]);
-      else if (['1', '2', '3'].includes(e.key)) verFase(ORDEN[Number(e.key) - 1]);
-      else if (e.key === 'v') router.push('/tecnico');
-    };
-    window.addEventListener('keydown', tecla);
-    return () => window.removeEventListener('keydown', tecla);
-  }, [idx, ruta, ir, verFase, router]);
-
   // Guía por voz al navegar: al cambiar de sistema dice dónde estás y qué toca.
   const siguienteComprobacion = () => {
     const c = sis.comprobaciones.find((x) => (x.tipo === 'medida' ? reg.medidas[x.id] === undefined : !reg.checks[x.id]));
@@ -158,6 +144,93 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
     return estadoPlan(p.comprobaciones, g.registros[s] ?? vacio()).terminado;
   });
 
+  // La orden de trabajo puede pedir abrir un sistema concreto.
+  useEffect(() => {
+    const oir = (e: Event) => {
+      const s = (e as CustomEvent<string>).detail;
+      if (ruta.includes(s)) ir(s);
+    };
+    window.addEventListener('mya:ir-sistema', oir);
+    return () => window.removeEventListener('mya:ir-sistema', oir);
+  }, [ruta, ir]);
+
+  // Y la plantilla le avisa de los sistemas cerrados y de la tensión medida en Batería.
+  const cerradosClave = terminados.join('|');
+  const reposoBat = regBat.medidas['bat-reposo'];
+  const marchaBat = regBat.medidas['bat-marcha'];
+  useEffect(() => {
+    if (!cargado) return;
+    window.dispatchEvent(
+      new CustomEvent('mya:plantilla', {
+        detail: { vin: caso.vehiculo.vin, cerrados: cerradosClave ? cerradosClave.split('|') : [], tension: { reposoV: reposoBat, marchaV: marchaBat } },
+      }),
+    );
+  }, [cargado, caso.vehiculo.vin, cerradosClave, reposoBat, marchaBat]);
+
+  /* Avance por sistema y hallazgos de toda la ruta */
+  const pendiente = (c: Comprobacion, r: RegistroSistema) => (c.tipo === 'medida' ? r.medidas[c.id] === undefined : !r.checks[c.id]);
+  const avance = (s: string) => {
+    const p = caso.plantilla.find((x) => x.sistema === s)!;
+    const r = g.registros[s] ?? vacio();
+    return { hechas: p.comprobaciones.filter((c) => !pendiente(c, r)).length, total: p.comprobaciones.length };
+  };
+  const hallazgos = ruta.flatMap((s) => {
+    const p = caso.plantilla.find((x) => x.sistema === s)!;
+    const r = g.registros[s] ?? vacio();
+    return p.comprobaciones.flatMap((c) => {
+      if (c.tipo === 'medida' && evaluarMedida(c, r.medidas[c.id]) === 'fuera') {
+        return [{ sistema: s, c, detalle: `${String(r.medidas[c.id]).replace('.', ',')} ${c.unidad ?? ''} · FUERA` }];
+      }
+      if (c.tipo === 'check' && r.checks[c.id] === 'falla') return [{ sistema: s, c, detalle: 'FALLA' }];
+      return [];
+    });
+  });
+
+  /** Lleva a la siguiente comprobación sin apuntar: primero en este sistema, luego en los siguientes de la ruta. */
+  const enfocar = (id: string) =>
+    setTimeout(() => {
+      const el = document.getElementById(id) ?? document.querySelector<HTMLElement>(`[data-comp="${id}"] button`);
+      el?.focus();
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  const siguientePendiente = useCallback(() => {
+    for (let k = 0; k < ruta.length; k++) {
+      const s = ruta[(idx + k) % ruta.length];
+      const p = caso.plantilla.find((x) => x.sistema === s)!;
+      const c = p.comprobaciones.find((x) => pendiente(x, g.registros[s] ?? vacio()));
+      if (c) {
+        setG((prev) => ({ ...prev, actual: s, fase: { ...prev.fase, [s]: prev.fase[s] === 'reparar' ? 'comprobar' : prev.fase[s] ?? 'comprobar' } }));
+        enfocar(c.id);
+        return `${s}: ${c.texto}`;
+      }
+    }
+    return null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ruta, idx, caso, g.registros]);
+  const totalPendientes = ruta.reduce((t, s) => t + avance(s).total - avance(s).hechas, 0);
+
+  // Atajos de la guía: J/K o flechas para cambiar de sistema, 1/2/3 para la fase, V para volver a la cola.
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      const escribiendo =
+        el && (['TEXTAREA', 'SELECT'].includes(el.tagName) || (el.tagName === 'INPUT' && !['checkbox', 'radio'].includes((el as HTMLInputElement).type)));
+      if (escribiendo) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if ((e.key === 'j' || e.key === 'ArrowRight') && idx < ruta.length - 1) ir(ruta[idx + 1]);
+      else if ((e.key === 'k' || e.key === 'ArrowLeft') && idx > 0) ir(ruta[idx - 1]);
+      else if (['1', '2', '3'].includes(e.key)) verFase(ORDEN[Number(e.key) - 1]);
+      else if (e.key === 'v') router.push('/tecnico');
+      else if (e.key === 'n') {
+        e.preventDefault();
+        siguientePendiente();
+      } else if (e.key === 'o') document.getElementById('orden')?.scrollIntoView({ behavior: 'smooth' });
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [idx, ruta, ir, verFase, router, siguientePendiente]);
+
+
   return (
     <>
       {/* Ruta */}
@@ -166,15 +239,22 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
           <input type="checkbox" checked={g.noArranca} onChange={(e) => setG((p) => ({ ...p, noArranca: e.target.checked }))} />
           El coche no arranca
         </label>
-        <span>{terminados.length}/{ruta.length} sistemas cerrados</span>
+        <span>
+          {terminados.length}/{ruta.length} sistemas cerrados · <span className="mono">{totalPendientes}</span> comprobaciones sin apuntar
+        </span>
+        <button className="boton secundario" disabled={!totalPendientes} onClick={() => siguientePendiente()}>
+          Siguiente pendiente <kbd>N</kbd>
+        </button>
       </div>
       <nav className="ruta" aria-label="Ruta de sistemas">
         {ruta.map((s, i) => {
           const n = caso.dtcs.filter((d) => d.sistema === s && d.estado === 'activo').length;
+          const a = avance(s);
           return (
             <button key={s} className={`paso-ruta ${s === actual ? 'actual' : ''} ${terminados.includes(s) ? 'cerrado' : ''}`} onClick={() => ir(s)} aria-current={s === actual ? 'step' : undefined}>
               <span className="mono">{i + 1}</span> {s}
               {n > 0 && <span className="punto-rojo" aria-label={`${n} activos`} />}
+              <span className="avance-paso mono" aria-label={`${a.hechas} de ${a.total} apuntadas`}>{a.hechas}/{a.total}</span>
             </button>
           );
         })}
@@ -233,16 +313,24 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
                         inputMode="decimal"
                         className="mono"
                         placeholder={`medido${c.unidad ? ' (' + c.unidad + ')' : ''}`}
-                        value={valor === undefined ? '' : String(valor).replace('.', ',')}
+                        value={borradores[`${actual}:${c.id}`] ?? (valor === undefined ? '' : String(valor).replace('.', ','))}
                         onChange={(e) => {
-                          const t = e.target.value.replace(',', '.').trim();
+                          const crudo = e.target.value;
+                          setBorradores((b) => ({ ...b, [`${actual}:${c.id}`]: crudo }));
+                          const t = crudo.replace(',', '.').trim();
                           actualizar({ medidas: { ...reg.medidas, [c.id]: t === '' || isNaN(Number(t)) ? undefined : Number(t) } });
                         }}
+                        onBlur={() =>
+                          setBorradores((b) => {
+                            const { [`${actual}:${c.id}`]: _, ...resto } = b;
+                            return resto;
+                          })
+                        }
                       />
                       <strong className={RESULTADO[res!].clase} aria-live="polite">{RESULTADO[res!].texto}</strong>
                     </div>
                   ) : (
-                    <div className="comp-check" role="group" aria-label={c.texto}>
+                    <div className="comp-check" role="group" aria-label={c.texto} data-comp={c.id}>
                       {(['ok', 'falla'] as const).map((v) => (
                         <button
                           key={v}
@@ -290,6 +378,22 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
           <button className="boton" disabled={idx === ruta.length - 1} onClick={() => ir(ruta[idx + 1])}>Siguiente →</button>
         </div>
       </section>
+
+      {hallazgos.length > 0 && (
+        <section className="tarjeta hallazgos" aria-label="Hallazgos">
+          <span className="etiqueta">Hallazgos · {hallazgos.length}</span>
+          <p className="fuente">Lo que confirma averías: medidas FUERA de rango y comprobaciones con FALLA en toda la ruta.</p>
+          <ul>
+            {hallazgos.map((h) => (
+              <li key={`${h.sistema}:${h.c.id}`}>
+                <button className="enlace" onClick={() => { ir(h.sistema); enfocar(h.c.id); }}>{h.sistema}</button>
+                <span>{h.c.texto}</span>
+                <strong className="rojo mono">{h.detalle}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <Asistente
         contexto={{
           vehiculos: [{ matricula: caso.vehiculo.matricula, vin: caso.vehiculo.vin }],
@@ -331,7 +435,7 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
           alPorDondeEmpiezo: () => ir(ruta[0]),
         }}
       />
-      <p className="atajos">Atajos: <kbd>J</kbd>/<kbd>K</kbd> o flechas · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fases · <kbd>V</kbd> volver a Mi cola · <kbd>Alt</kbd>+<kbd>A</kbd> MYAasistente</p>
+      <p className="atajos">Atajos: <kbd>J</kbd>/<kbd>K</kbd> o flechas · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> fases · <kbd>N</kbd> siguiente pendiente · <kbd>O</kbd> orden de trabajo · <kbd>V</kbd> volver a Mi cola · <kbd>Alt</kbd>+<kbd>A</kbd> MYAasistente</p>
     </>
   );
 }

@@ -89,3 +89,14 @@ CREATE TABLE IF NOT EXISTS fotos (
   descripcion   TEXT,
   creada_en     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Usuarios con acceso a la app. El perfil sale de aquí, nunca de una cabecera del cliente.
+CREATE TABLE IF NOT EXISTS usuarios (
+  id          BIGSERIAL PRIMARY KEY,
+  email       TEXT NOT NULL UNIQUE CHECK (email = lower(email)),
+  nombre      TEXT NOT NULL,
+  perfil      TEXT NOT NULL CHECK (perfil IN ('ceo', 'jefe', 'practicas', 'cliente', 'flotas', 'gestoria')),
+  clave_hash  TEXT NOT NULL,      -- scrypt$sal$hash (nunca la contraseña)
+  activo      BOOLEAN NOT NULL DEFAULT true,
+  creado_en   TIMESTAMPTZ NOT NULL DEFAULT now()
+);

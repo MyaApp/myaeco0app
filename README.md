@@ -19,7 +19,7 @@ Las reglas de negocio viven **solo** en `packages/core/src/mya-rules.ts`. La API
 
 ```bash
 npm install
-cp .env.example .env          # ajusta la contraseña
+cp .env.example .env          # ajusta contraseñas; en local pon PERMITIR_PERFIL_CABECERA=true o crea un usuario
 npm run db:up                 # PostgreSQL en Docker (opcional)
 npm run build -w @mya/core
 npm run dev:api               # http://localhost:4000/api
@@ -29,6 +29,11 @@ npm run db:seed               # carga los expedientes de datos/casos en PostgreS
 ```
 
 Sin `DATABASE_URL` la API arranca igual y guarda los vehículos en memoria.
+
+## Instalar como app
+
+La web es instalable (PWA: manifiesto, iconos con el emblema y service worker). Cómo instalarla, cómo levantarla entera
+con `docker compose --profile completo up -d --build` y cómo publicarla en Render: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
 ## Qué hace ya
 
@@ -54,6 +59,7 @@ Sin `DATABASE_URL` la API arranca igual y guarda los vehículos en memoria.
 | Método | Ruta | Módulo exigido |
 |---|---|---|
 | GET | `/api/estado`, `/api/perfiles` | público |
+| POST · GET | `/api/sesion/entrar` · `/api/sesion/yo` | público · sesión |
 | POST | `/api/salud` | diagnosis |
 | POST | `/api/presupuestos/calcular` | presupuestos |
 | GET | `/api/vehiculos`, `/api/vehiculos/:vin` | vehiculos |
@@ -74,7 +80,6 @@ Los PDF originales se guardan en `ALMACEN_INFORMES_DIR` con su SHA-256 y no se s
 
 ## ⚠️ Antes de producción
 
-- **Autenticación**: el perfil llega ahora en la cabecera `x-mya-perfil` (solo para desarrollo). Hay que poner login real y sacar el perfil del usuario autenticado.
+- **Autenticación**: login con usuario y contraseña (`/entrar`, `/api/sesion/*`); el perfil sale del usuario. Detalles en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md#2-inicio-de-sesión).
 - **Filtrado por datos**: cliente y flotas aún no tienen pantallas; cuando las tengan, la API debe filtrar por `propietario` / `organizacion`.
 - **Por confirmar en el canon**: qué sistemas cuentan como «seguridad» y «motor» en MYA-HS v1 (`categoria_por_sistema`) y cómo se calculan las penalizaciones de mantenimiento y antigüedad (ahora se introducen a mano).
-- **Marca**: copia `emblema.png` y `logo.jpg` en `apps/web/public/brand/`.
