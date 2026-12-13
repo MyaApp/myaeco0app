@@ -22,6 +22,7 @@ COPY --from=construir /app/packages/core/package.json packages/core/
 COPY --from=construir /app/packages/core/dist packages/core/dist
 COPY --from=construir /app/apps/api/package.json apps/api/
 COPY --from=construir /app/apps/api/dist apps/api/dist
+RUN mkdir -p /datos/launch && chown -R node:node /datos
 EXPOSE 4000
 USER node
 CMD ["node", "apps/api/dist/main.js"]
