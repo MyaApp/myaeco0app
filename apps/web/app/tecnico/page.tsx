@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ordenarRuta } from '@mya/core';
 import { CASOS } from '@/components/casos';
+import { EstadoOtCola } from '@/components/OrdenesLista';
 import { TarjetaLaunch } from '@/components/TarjetaLaunch';
 
 export default function MiCola() {
@@ -24,6 +25,7 @@ export default function MiCola() {
               <h3>{c.vehiculo.marca} {c.vehiculo.modelo}</h3>
               <p>{c.dtcs.length} DTC · <span className="rojo">{activos} activos</span></p>
               <p>Empieza por: <strong>{ruta[0]}</strong></p>
+              <EstadoOtCola vin={c.vehiculo.vin} />
             </Link>
           );
         })}

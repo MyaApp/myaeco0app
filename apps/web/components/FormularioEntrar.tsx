@@ -19,7 +19,6 @@ export function FormularioEntrar() {
     try {
       const r = await api<{ token: string; usuario: { nombre: string; perfil: PerfilId } }>('/sesion/entrar', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: datos.get('email'), clave: datos.get('clave') }),
       });
       guardarSesion(r);

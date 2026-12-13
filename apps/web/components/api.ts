@@ -1,25 +1,62 @@
 'use client';
 
-import type { InformeLaunch } from '@mya/core';
+import { esPerfil, type InformeLaunch, type OrdenTrabajo, type PerfilId, type ProgresoOrden, type EstadoOrden } from '@mya/core';
 import type { CasoPlantilla, DtcCaso, SistemaPlantilla } from './casos';
 import { cerrarSesion, leerSesion } from './sesion';
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 
+/** Perfil del usuario con sesión (solo para pintar la pantalla; la API decide los permisos). */
+export function perfilActual(): PerfilId {
+  if (typeof window === 'undefined') return 'practicas';
+  const p = leerSesion()?.usuario.perfil;
+  return esPerfil(p) ? p : 'practicas';
+}
+
+/** Error de la API con su código HTTP y, si la regla lo dice, la lista de lo que falta. */
+export class ErrorApi extends Error {
+  constructor(
+    message: string,
+    readonly estado: number,
+    readonly faltan: string[] = [],
+  ) {
+    super(message);
+  }
+}
+
 /** Llama a la API con la sesión del usuario. El perfil lo decide la API a partir del usuario, no la web. */
 export async function api<T>(ruta: string, init: RequestInit = {}): Promise<T> {
   const token = leerSesion()?.token;
-  const r = await fetch(`${API}${ruta}`, {
-    ...init,
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init.headers ?? {}) },
-  });
-  const j = await r.json().catch(() => ({}));
+  let r: Response;
+  try {
+    r = await fetch(`${API}${ruta}`, {
+      ...init,
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init.body ? { 'content-type': 'application/json' } : {}),
+        ...(init.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new ErrorApi('Sin conexión con la API.', 0);
+  }
+  const j = (await r.json().catch(() => ({}))) as { message?: string | string[]; faltan?: string[] };
   if (r.status === 401 && !ruta.startsWith('/sesion/')) {
     await cerrarSesion(`/entrar?volver=${encodeURIComponent(location.pathname)}`);
   }
-  if (!r.ok) throw new Error((j as { message?: string }).message ?? `Error ${r.status}`);
+  if (!r.ok) {
+    const m = Array.isArray(j.message) ? j.message.join(' ') : j.message;
+    throw new ErrorApi(m ?? `Error ${r.status}`, r.status, j.faltan ?? []);
+  }
   return j as T;
 }
+
+/** Orden tal como la devuelve la API, con progreso, bloqueos y lo que puede hacer el perfil. */
+export type OrdenVista = OrdenTrabajo & {
+  progreso: ProgresoOrden;
+  bloqueos: Record<string, string | null>;
+  puedePasarA: EstadoOrden[];
+};
 
 export interface ResumenInforme {
   id: string;

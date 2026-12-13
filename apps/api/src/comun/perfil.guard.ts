@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
   SetMetadata,
+  createParamDecorator,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -51,3 +52,8 @@ export class PerfilGuard implements CanActivate {
     return true;
   }
 }
+
+/** Perfil validado por el guard (solo en rutas con @RequiereModulo). */
+export const PerfilActual = createParamDecorator((_: unknown, ctx: ExecutionContext): PerfilId => {
+  return ctx.switchToHttp().getRequest().perfil;
+});
