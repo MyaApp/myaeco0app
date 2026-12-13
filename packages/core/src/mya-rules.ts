@@ -105,6 +105,32 @@ export const REGLAS = {
     "reposo_max_v": 13.5,
     "marcha_max_v": 14.8,
     "sobretension_regulador_v": 18
+  },
+  "ordenes": {
+    "prefijo_codigo": "OT",
+    "digitos_secuencia": 4,
+    "estados": [
+      "abierta",
+      "presupuestada",
+      "aprobada",
+      "en_curso",
+      "cerrada"
+    ],
+    /** Qué cambios de estado se permiten y qué módulo del perfil hace falta para cada uno. */
+    "transiciones": {
+      "abierta": [{ "a": "presupuestada", "modulo": "presupuestos" }],
+      "presupuestada": [
+        { "a": "aprobada", "modulo": "presupuestos" },
+        { "a": "abierta", "modulo": "presupuestos" }
+      ],
+      "aprobada": [{ "a": "en_curso", "modulo": "ordenes" }],
+      "en_curso": [{ "a": "cerrada", "modulo": "cerrar_reparacion" }],
+      "cerrada": []
+    },
+    /** Un presupuesto con piezas «a consultar» no se da por aprobado: hay que cerrar precios antes. */
+    "aprobar_con_total_provisional": false,
+    /** Las tareas solo se empiezan con la orden en curso (el cliente ya aprobó). */
+    "tareas_solo_en_curso": true
   }
 } as const;
 

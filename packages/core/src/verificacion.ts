@@ -1,8 +1,9 @@
 import { REGLAS as reglas } from './mya-rules.js';
 
 export interface Expediente {
-  informeLaunchPre?: { id: string; vin: string } | null;
-  informeLaunchPost?: { id: string; vin: string } | null;
+  /** `fase` es la del informe guardado (pre/post/diagnostico); si viene, tiene que cuadrar. */
+  informeLaunchPre?: { id: string; vin: string; fase?: string } | null;
+  informeLaunchPost?: { id: string; vin: string; fase?: string } | null;
   fotos: string[];
   vin: string;
 }
@@ -24,10 +25,16 @@ export function comprobarVerificacion(e: Expediente): ResultadoVerificacion {
   if (e.fotos.length < v.fotos_obligatorias) {
     faltan.push(`Fotos obligatorias: ${e.fotos.length}/${v.fotos_obligatorias}`);
   }
-  for (const [nombre, inf] of [['previo', e.informeLaunchPre], ['posterior', e.informeLaunchPost]] as const) {
-    if (inf && inf.vin.toUpperCase() !== e.vin.toUpperCase()) {
-      faltan.push(`El VIN del informe ${nombre} (${inf.vin}) no coincide con el del vehículo`);
+  for (const [nombre, inf, fase] of [['previo', e.informeLaunchPre, 'pre'], ['posterior', e.informeLaunchPost, 'post']] as const) {
+    if (inf && (inf.vin ?? '').toUpperCase() !== e.vin.toUpperCase()) {
+      faltan.push(`El VIN del informe ${nombre} (${inf.vin || 'sin VIN'}) no coincide con el del vehículo`);
     }
+    if (inf?.fase !== undefined && inf.fase !== fase) {
+      faltan.push(`El informe ${inf.id} no es un informe Launch ${nombre} a la reparación (es «${inf.fase}»)`);
+    }
+  }
+  if (e.informeLaunchPre && e.informeLaunchPost && e.informeLaunchPre.id === e.informeLaunchPost.id) {
+    faltan.push('El informe Launch previo y el posterior son el mismo: hace falta uno antes y otro después');
   }
   return { verificado: faltan.length === 0, faltan };
 }

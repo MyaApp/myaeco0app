@@ -1,10 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
+import { BarraSesion } from '@/components/BarraSesion';
+import { RegistrarSW } from '@/components/RegistrarSW';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Fusión App MYA · MYA Energy Systems',
   description: 'Una sola app para taller, diagnosis, ERP y clientes de MYAeco0mission.',
+  applicationName: 'Fusión App MYA',
+  appleWebApp: { capable: true, title: 'MYA Taller', statusBarStyle: 'black-translucent' },
+  icons: {
+    icon: [{ url: '/icono-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
 };
 
 export const viewport: Viewport = { themeColor: '#040911', width: 'device-width', initialScale: 1 };
@@ -30,8 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               MYA Energy <b>Systems</b>
             </span>
           </Link>
+          <BarraSesion />
         </header>
         {children}
+        <RegistrarSW />
       </body>
     </html>
   );

@@ -11,5 +11,39 @@ services:
       - mya_datos:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
 
+  # App completa en un ordenador del taller: docker compose --profile completo up -d --build
+  api:
+    profiles: [completo]
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgres://mya:${POSTGRES_PASSWORD:-mya_local}@db:5432/mya
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      SESION_SECRETO: ${SESION_SECRETO:?Pon SESION_SECRETO en .env (openssl rand -hex 32)}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_CLAVE: ${ADMIN_CLAVE:-}
+      ADMIN_NOMBRE: ${ADMIN_NOMBRE:-Dirección}
+      ASISTENTE_PROVEEDOR: ${ASISTENTE_PROVEEDOR:-anthropic}
+      ASISTENTE_API_KEY: ${ASISTENTE_API_KEY:-}
+      ASISTENTE_MODELO: ${ASISTENTE_MODELO:-}
+    ports:
+      - "4000:4000"
+    volumes:
+      - mya_launch:/datos/launch
+
+  web:
+    profiles: [completo]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+    depends_on: [api]
+    environment:
+      SESION_SECRETO: ${SESION_SECRETO:?Pon SESION_SECRETO en .env}
+    ports:
+      - "3000:3000"
+
 volumes:
   mya_datos:
+  mya_launch:
