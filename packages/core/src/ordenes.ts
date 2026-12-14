@@ -12,6 +12,16 @@ import { comprobarTension, comprobarVerificacion, type Expediente } from './veri
 export type EstadoOrden = (typeof reglas.ordenes.estados)[number];
 export type EstadoTarea = 'pendiente' | 'en_curso' | 'hecha';
 
+export interface RecursoTarea {
+  id: string;
+  tareaId: string;
+  tipo: 'video' | 'audio';
+  titulo: string;
+  url: string;
+  creadoPor: 'ceo' | 'jefe';
+  creadoEn: string;
+}
+
 export interface TareaOrden {
   /** Id de la fase del plan de taller (T001…) o uno propio. */
   id: string;

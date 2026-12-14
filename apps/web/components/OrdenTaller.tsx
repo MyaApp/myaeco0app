@@ -14,6 +14,7 @@ import {
 } from '@mya/core';
 import { api, ErrorApi, perfilActual, type OrdenVista } from './api';
 import type { Caso } from './casos';
+import { BibliotecaTareas } from './BibliotecaTareas';
 
 /** Lo que la plantilla del técnico avisa al cambiar (sistemas cerrados y tensión medida en Batería). */
 export interface AvisoPlantilla {
@@ -141,22 +142,28 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
   if (!orden) {
     const conHoras = caso.fases.filter((f) => typeof f.horas === 'number');
     return (
-      <section className="tarjeta ot" aria-label="Orden de trabajo">
-        <span className="etiqueta">Orden de trabajo</span>
-        <h2 className="ot-titulo">Sin orden abierta</h2>
-        <p>
-          Se crea con las {caso.fases.length} fases del plan de taller como tareas ({conHoras.length} con horas documentadas). Las
-          dependencias y las puertas de tensión se mantienen.
-        </p>
-        {puede(perfil, 'ordenes') ? (
-          <button className="boton" disabled={ocupado || !caso.fases.length} onClick={() => void abrir()}>
-            Abrir orden de trabajo
-          </button>
-        ) : (
-          <p className="nota-ambar">Tu perfil no puede abrir órdenes.</p>
-        )}
-        {avisoError}
-      </section>
+      <>
+        <section className="tarjeta ot" aria-label="Orden de trabajo">
+          <span className="etiqueta">Orden de trabajo</span>
+          <h2 className="ot-titulo">Sin orden abierta</h2>
+          <p>
+            Se crea con las {caso.fases.length} fases del plan de taller como tareas ({conHoras.length} con horas documentadas). Las
+            dependencias y las puertas de tensión se mantienen.
+          </p>
+          {puede(perfil, 'ordenes') ? (
+            <button className="boton" disabled={ocupado || !caso.fases.length} onClick={() => void abrir()}>
+              Abrir orden de trabajo
+            </button>
+          ) : (
+            <p className="nota-ambar">Tu perfil no puede abrir órdenes.</p>
+          )}
+          {avisoError}
+        </section>
+        <BibliotecaTareas
+          tareas={caso.fases.map(({ id, titulo }) => ({ id, titulo }))}
+          puedeEditar={perfil === 'ceo' || perfil === 'jefe'}
+        />
+      </>
     );
   }
 
@@ -333,6 +340,7 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
           );
         })}
       </ol>
+      <BibliotecaTareas tareas={orden.tareas} puedeEditar={perfil === 'ceo' || perfil === 'jefe'} />
 
       <details className="ot-historial">
         <summary>Historial ({orden.historial.length})</summary>

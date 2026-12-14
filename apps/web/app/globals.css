@@ -317,3 +317,22 @@ kbd { font-family: var(--f-mono); font-size: 0.78em; border: 1px solid var(--mya
   .hallazgos li { grid-template-columns: 1fr; gap: 0.2rem; }
 }
 .ot-botones .btn-check { flex: 0 0 auto; padding: 0 1.2rem; }
+
+/* ── Biblioteca multimedia por tarea ──────────────────── */
+.biblioteca-tareas { margin-top: 1rem; }
+.biblioteca-tareas > h3 { font-size: 1.05rem; }
+.biblioteca-tareas > .fuente { margin: 0 0 0.6rem; }
+.biblioteca-tarea { border-top: 1px solid var(--mya-linea); }
+.biblioteca-tarea > summary, .recurso-formulario > summary {
+  cursor: pointer; min-height: 44px; padding: 0.55rem 0.2rem; color: var(--mya-texto-2);
+}
+.biblioteca-contador { float: right; color: var(--mya-apagado); font-size: 0.82rem; }
+.biblioteca-recursos { list-style: none; padding: 0; margin: 0.2rem 0 0.7rem; }
+.biblioteca-recursos li { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--mya-linea); padding: 0.45rem 0; }
+.biblioteca-recursos a { color: var(--mya-azul); overflow-wrap: anywhere; }
+.recurso-tipo { border: 1px solid var(--mya-linea-2); border-radius: 999px; padding: 0.05rem 0.45rem; color: var(--mya-apagado); font-size: 0.72rem; text-transform: uppercase; }
+.recurso-tipo.audio { color: var(--mya-menta); }
+.recurso-acciones { display: flex; gap: 0.6rem; margin-left: auto; }
+.recurso-formulario { margin: 0.5rem 0; padding: 0 0.5rem; background: var(--mya-fondo-2); border-radius: 8px; }
+.recurso-formulario form { display: grid; gap: 0.55rem; padding: 0.2rem 0 0.7rem; }
+.recurso-form-acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
