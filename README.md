@@ -43,7 +43,7 @@ con `docker compose --profile completo up -d --build` y cómo publicarla en Rend
 |---|---|
 | 6 perfiles (CEO, Jefe de taller, Prácticas, Cliente, Flotas, Gestoría) con permisos por módulo | ✅ |
 | Salud del vehículo (v2.1): avisos de seguridad y prioridad de revisión; Score de Salud **N/D** hasta que dirección apruebe MYA-HS v1 en `mya-rules.ts` (`salud.formula`) | ✅ API + web |
-| Presupuesto 45 €/h, piezas coste + 30 %, IVA 21 %, redondeo half-up exacto · **estimación no vinculante** hasta aprobar `tarifas_config`; la OT no pasa a «aprobada» sin presupuesto vinculante · validez 12 días hábiles | ✅ API + web |
+| Presupuesto 45 €/h, piezas coste + 30 %, IVA 21 %, redondeo half-up exacto · `tarifas_config` core-1.4 **aprobada** (efecto 16/12/2026); sin configuración aprobada sería estimación no vinculante; la OT no pasa a «aprobada» sin presupuesto vinculante · validez 12 días hábiles | ✅ API + web |
 | Tarifas 55 / 70 €/h marcadas en rojo · Eco prohibida en frenos, dirección, airbag, inmovilizador | ✅ |
 | Piezas sin precio real → «a consultar» y total provisional | ✅ |
 | Registro VIN con validación | ✅ API |

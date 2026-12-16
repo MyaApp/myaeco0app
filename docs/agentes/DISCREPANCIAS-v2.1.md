@@ -8,7 +8,7 @@ La v2.1 se revisó contra **MYAAPP SUPER 3.4 / Plan Maestro 5.1**, no contra est
 | # | Tema | Dice la v2.1 | Cómo queda el repo | Estado |
 |---|---|---|---|---|
 | 1 | Health Score | `null` / `formula_not_validated` hasta aprobar y versionar; seguridad, prioridad y score separados. | `evaluarSalud` devuelve `healthScore = null` mientras `REGLAS.salud.formula.estado` no sea «aprobada» con responsable y fecha. Avisos de seguridad y prioridad de revisión siempre. API `/api/salud` y web muestran N/D. `calcularSalud` queda solo para validar la fórmula. | ✅ Aplicado |
-| 2 | Tarifa mano de obra | Sin `pricingConfig` aprobada no hay total vinculante. | `REGLAS.tarifas_config` (versión, estado, fecha de efecto, quién aprueba). Sin aprobar → `tipo: 'estimate'`, `vinculante: false`, aviso `TARIFAS_SIN_APROBAR`. | ✅ Aplicado |
+| 2 | Tarifa mano de obra | Sin `pricingConfig` aprobada no hay total vinculante. | `REGLAS.tarifas_config` (versión, estado, fecha de efecto, quién aprueba). Sin aprobar → `tipo: 'estimate'`, `vinculante: false`, aviso `TARIFAS_SIN_APROBAR`. · **Aprobada por Dirección (CEO) con efecto 16-12-2026** (45 €/h, piezas + 30 %, IVA 21 %). | ✅ Aplicado y aprobado |
 | 3 | Piezas coste + 30 % | No asumir el 30 % como vigente. | Igual que el 2: el 30 % solo cuenta en presupuesto firme con la configuración aprobada. | ✅ Aplicado |
 | 4 | Versionado de tarifas | Versión, fecha de efecto, validador y redondeo. | En `tarifas_config`. Cada presupuesto lleva `tarifas` (versión y estado) y `validezDiasHabiles: 12`. | ✅ Aplicado |
 | 5 | Umbrales de tensión | No universales; comparar con la especificación aplicable. | `comprobarTension(reposo, marcha, especificacion)`: solo hay «apto» con especificación OEM con fuente. Sin ella, estados en ámbar «(orientativa)». OT, panel del técnico y plantilla exigen la especificación; el rango de reposo del canon en el caso BMW queda marcado `orientativo`. | ✅ Aplicado |
@@ -26,5 +26,5 @@ La v2.1 se revisó contra **MYAAPP SUPER 3.4 / Plan Maestro 5.1**, no contra est
 
 Lo decide dirección y se cambia **solo** en `packages/core/src/mya-rules.ts`:
 
-- `tarifas_config`: `estado: "aprobada"`, `fecha_efecto` y `aprobada_por`. Hasta entonces ninguna OT pasa a «aprobada».
+- `tarifas_config`: **aprobada** el 16-12-2026 por Dirección (CEO). Cualquier cambio de tarifa exige nueva versión, fecha de efecto y aprobación.
 - `salud.formula`: `estado: "aprobada"`, `aprobada_por` y `fecha_aprobacion`, después de validar MYA-HS v1 con expedientes reales.

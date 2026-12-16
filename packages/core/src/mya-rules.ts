@@ -27,9 +27,9 @@ export const REGLAS = {
    */
   "tarifas_config": {
     "version": "core-1.4",
-    "estado": "pendiente_aprobacion" as "pendiente_aprobacion" | "aprobada",
-    "fecha_efecto": null as string | null,
-    "aprobada_por": null as string | null,
+    "estado": "aprobada" as "pendiente_aprobacion" | "aprobada",
+    "fecha_efecto": "2026-12-16" as string | null,
+    "aprobada_por": "Dirección (CEO)" as string | null,
     "fuente": "Cartel legal del taller (45 €/h) · margen de piezas e IVA de MYA Core 1.4",
     "redondeo": "ROUND_HALF_UP al céntimo por línea"
   },

@@ -89,9 +89,16 @@ describe('presupuesto (MYA Core 1.4)', () => {
     });
     expect(p.avisos.some((a) => a.codigo === 'ECO_EN_SISTEMA_CRITICO' && a.nivel === 'error')).toBe(true);
   });
-  it('v2.1: sin pricingConfig aprobada es una estimación no vinculante', () => {
-    expect(tarifasAprobadas(REGLAS.tarifas_config)).toBe(false); // estado actual del repo
+  it('las tarifas vigentes están aprobadas por dirección (core-1.4, efecto 16/12/2026)', () => {
+    expect(tarifasAprobadas(REGLAS.tarifas_config)).toBe(true);
     const p = calcularPresupuesto({ manoObra: [{ descripcion: 'Diagnosis', horas: 1 }], piezas: [] });
+    expect(p).toMatchObject({ tipo: 'firm_quote', vinculante: true, tarifas: { version: 'core-1.4', aprobadaPor: 'Dirección (CEO)' } });
+  });
+  it('v2.1: sin pricingConfig aprobada es una estimación no vinculante', () => {
+    const p = calcularPresupuesto(
+      { manoObra: [{ descripcion: 'Diagnosis', horas: 1 }], piezas: [] },
+      { ...TARIFAS_APROBADAS, estado: 'pendiente_aprobacion' },
+    );
     expect(p.tipo).toBe('estimate');
     expect(p.vinculante).toBe(false);
     expect(p.avisos.map((a) => a.codigo)).toContain('TARIFAS_SIN_APROBAR');
@@ -413,7 +420,10 @@ describe('órdenes de trabajo', () => {
   });
 
   it('v2.1: una estimación no vinculante no se aprueba', () => {
-    const estimacion = calcularPresupuesto({ manoObra: [{ descripcion: 'X', horas: 1 }], piezas: [] });
+    const estimacion = calcularPresupuesto(
+      { manoObra: [{ descripcion: 'X', horas: 1 }], piezas: [] },
+      { ...TARIFAS_APROBADAS, estado: 'pendiente_aprobacion' },
+    );
     const r = cambiarEstado(nueva(), 'presupuestada', { perfil: 'jefe', ahora: AHORA, presupuesto: estimacion });
     expect(r.ok).toBe(true);
     const a = r.ok && cambiarEstado(r.orden, 'aprobada', { perfil: 'jefe', ahora: AHORA });
