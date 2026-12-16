@@ -1,7 +1,16 @@
 import { REGLAS as reglas } from './mya-rules.js';
 import { puede, type Modulo, type PerfilId } from './perfiles.js';
 import type { Presupuesto } from './presupuesto.js';
-import { comprobarTension, comprobarVerificacion, especTensionValida, type EspecTension, type Expediente } from './verificacion.js';
+import {
+  compararDtcObjetivo,
+  comprobarTension,
+  comprobarVerificacion,
+  especTensionValida,
+  type ComparacionDtc,
+  type DtcLeido,
+  type EspecTension,
+  type Expediente,
+} from './verificacion.js';
 
 /**
  * Órdenes de trabajo (OT) del taller.
@@ -47,9 +56,33 @@ export interface OrdenTrabajo {
   presupuesto: Presupuesto | null;
   /** Medidas reales y la especificación OEM con la que se comparan (v2.1: sin especificación no hay «apto»). */
   tension: { reposoV: number; marchaV: number; fecha: string; especificacion?: EspecTension | null } | null;
+  /**
+   * Comparación de los DTC objetivo entre el informe Launch previo y el posterior (Quality Gate v2.1).
+   * Sin ella en «pass» la orden no se cierra. Las órdenes antiguas no la tienen (undefined = null).
+   */
+  comparacionDtc?: ComparacionDtcOrden | null;
   historial: EventoOrden[];
   creadaEn: string;
   cerradaEn: string | null;
+}
+
+export interface ComparacionDtcOrden extends ComparacionDtc {
+  informePreId: string;
+  informePostId: string | null;
+  /** Códigos nuevos del posterior ya justificados por el técnico (ajenos a la operación). */
+  explicados: string[];
+  /** true si el objetivo no se indicó y se tomaron los activos e intermitentes del previo. */
+  objetivoPorDefecto: boolean;
+  fecha: string;
+  perfil: PerfilId;
+}
+
+/** Informe Launch tal como lo guarda el sistema: VIN y fase salen del informe, no de la pantalla. */
+export interface InformeParaComparar {
+  id: string;
+  vin: string | null;
+  fase: string;
+  dtcs: DtcLeido[];
 }
 
 export type Resultado = { ok: true; orden: OrdenTrabajo } | { ok: false; motivo: string; faltan?: string[] };
@@ -122,6 +155,7 @@ export function crearOrden(e: {
     tareas: e.tareas ?? [],
     presupuesto: null,
     tension: null,
+    comparacionDtc: null,
     historial: [{ fecha: e.ahora, perfil: e.perfil, texto: 'Orden abierta' }],
     creadaEn: e.ahora,
     cerradaEn: null,
@@ -144,7 +178,8 @@ const conEvento = (o: OrdenTrabajo, perfil: PerfilId, texto: string, ahora: stri
  * Cambia el estado de la orden si la regla lo permite:
  * - presupuestada: hace falta un presupuesto sin errores (tarifa no vigente, Eco en sistema crítico…).
  * - aprobada: presupuesto vinculante (tarifas aprobadas, sin precios «a consultar» ni errores).
- * - cerrada: todas las tareas hechas y verificación completa (Launch antes/después + 6 fotos, mismo VIN).
+ * - cerrada: todas las tareas hechas, verificación completa (Launch antes/después + 6 fotos, mismo VIN)
+ *   y comparación de DTC objetivo en «pass» con esos mismos informes.
  */
 export function cambiarEstado(
   o: OrdenTrabajo,
@@ -184,6 +219,7 @@ export function cambiarEstado(
     const faltan: string[] = o.tareas.filter((t) => t.estado !== 'hecha').map((t) => `Tarea ${t.id} · ${t.titulo} sin terminar`);
     const v = comprobarVerificacion({ fotos: [], ...ctx.expediente, vin: o.vin });
     faltan.push(...v.faltan);
+    faltan.push(...faltanPorComparacion(o, ctx.expediente));
     if (faltan.length) return { ok: false, motivo: 'La orden no se puede cerrar todavía.', faltan };
     return {
       ok: true,
@@ -197,6 +233,74 @@ export function cambiarEstado(
 
   const texto = destino === 'abierta' ? 'Presupuesto rechazado: se rehace' : 'Trabajo en curso';
   return { ok: true, orden: conEvento(o, ctx.perfil, texto, ctx.ahora, { estado: destino }) };
+}
+
+/** Qué le falta a la comparación de DTC para poder cerrar (vacío = pass y con los mismos informes). */
+function faltanPorComparacion(o: OrdenTrabajo, exp?: Omit<Expediente, 'vin'>): string[] {
+  const c = o.comparacionDtc;
+  if (!c) return ['Comparación de los DTC objetivo antes/después: no se ha hecho'];
+  const faltan: string[] = [];
+  const persisten = c.objetivo.filter((f) => f.resultado === 'persistente').map((f) => f.codigo);
+  const noVerif = c.objetivo.filter((f) => f.resultado === 'no_verificable').map((f) => f.codigo);
+  if (persisten.length) faltan.push(`DTC objetivo que siguen tras reparar: ${persisten.join(', ')}`);
+  if (noVerif.length) faltan.push(`DTC objetivo sin verificar (falta el informe posterior o su estado): ${noVerif.join(', ')}`);
+  if (c.nuevos.length) faltan.push(`Códigos nuevos en el informe posterior sin explicar: ${c.nuevos.join(', ')}`);
+  if (exp?.informeLaunchPre && exp.informeLaunchPre.id !== c.informePreId) {
+    faltan.push('La comparación de DTC se hizo con otro informe previo: repítela con los informes del cierre');
+  }
+  if (exp?.informeLaunchPost && exp.informeLaunchPost.id !== c.informePostId) {
+    faltan.push('La comparación de DTC se hizo con otro informe posterior: repítela con los informes del cierre');
+  }
+  return faltan;
+}
+
+/**
+ * Exporta a la OT la comparación de los DTC objetivo entre el pre-scan y el post-scan.
+ * Si no se indican objetivos, se toman los activos e intermitentes del informe previo (y se dice).
+ * Sin informe posterior se guarda igual, con los objetivos como «no verificable».
+ */
+export function registrarComparacionDtc(
+  o: OrdenTrabajo,
+  e: { pre: InformeParaComparar; post: InformeParaComparar | null; objetivo?: string[]; explicados?: string[] },
+  ctx: { perfil: PerfilId; ahora: string },
+): Resultado {
+  if (o.estado === 'cerrada') return { ok: false, motivo: 'La orden está cerrada.' };
+  const vin = o.vin.toUpperCase();
+  for (const [nombre, inf, fase] of [['previo', e.pre, 'pre'], ['posterior', e.post, 'post']] as const) {
+    if (!inf) continue;
+    if ((inf.vin ?? '').toUpperCase() !== vin) {
+      return { ok: false, motivo: `El VIN del informe ${nombre} (${inf.vin || 'sin VIN'}) no coincide con el de la orden.` };
+    }
+    if (inf.fase !== fase) return { ok: false, motivo: `El informe ${inf.id} no es un informe Launch ${nombre} a la reparación (es «${inf.fase}»).` };
+  }
+  if (e.post && e.post.id === e.pre.id) return { ok: false, motivo: 'El informe previo y el posterior son el mismo.' };
+
+  const limpiar = (l?: string[]) => [...new Set((l ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean))];
+  const pedidos = limpiar(e.objetivo);
+  const objetivoPorDefecto = pedidos.length === 0;
+  const objetivo = objetivoPorDefecto
+    ? limpiar(e.pre.dtcs.filter((d) => d.estado === 'activo' || d.estado === 'intermitente').map((d) => d.codigo))
+    : pedidos;
+  if (!objetivo.length) return { ok: false, motivo: 'No hay DTC objetivo: indícalos (el informe previo no tiene códigos activos).' };
+  const explicados = limpiar(e.explicados);
+
+  const r = compararDtcObjetivo(objetivo, e.pre.dtcs, e.post?.dtcs ?? null, explicados);
+  const comparacionDtc: ComparacionDtcOrden = {
+    ...r,
+    informePreId: e.pre.id,
+    informePostId: e.post?.id ?? null,
+    explicados,
+    objetivoPorDefecto,
+    fecha: ctx.ahora,
+    perfil: ctx.perfil,
+  };
+  const cuenta = (res: string) => r.objetivo.filter((f) => f.resultado === res).length;
+  const texto =
+    `Comparación DTC ${r.estado.toUpperCase()}: ${objetivo.length} objetivo` +
+    ` (${cuenta('resuelto')} resueltos, ${cuenta('historico')} en histórico, ${cuenta('persistente')} siguen, ${cuenta('no_verificable')} sin verificar)` +
+    (r.nuevos.length ? ` · ${r.nuevos.length} nuevos sin explicar` : '') +
+    (e.post ? '' : ' · sin informe posterior');
+  return { ok: true, orden: conEvento(o, ctx.perfil, texto, ctx.ahora, { comparacionDtc }) };
 }
 
 /** Por qué no se puede empezar una tarea ahora (null = se puede). */

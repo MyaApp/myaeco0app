@@ -116,16 +116,19 @@ export class InformesRepositorio {
     }
   }
 
-  async recientes(limite = 20): Promise<Resumen[]> {
-    if (!this.db.pool) return [...this.memoria.values()].reverse().slice(0, limite).map(resumir);
+  /** Sin VIN: los últimos importados (sin semillas). Con VIN: los de ese vehículo, semillas incluidas. */
+  async recientes(limite = 20, vin?: string): Promise<Resumen[]> {
+    if (!this.db.pool) {
+      return [...this.memoria.values()].reverse().filter((i) => !vin || i.vin === vin).slice(0, limite).map(resumir);
+    }
     const { rows } = await this.db.pool.query(
       `SELECT i.id::text, i.vin, i.matricula, i.vehiculo_match AS "vehiculoMatch", i.momento AS fase, i.tipo, i.origen,
               i.fecha, i.creado_en AS "importadoEn", i.avisos, v.marca, v.modelo,
               count(d.id)::int AS dtcs, count(d.id) FILTER (WHERE d.estado = 'activo')::int AS activos
          FROM informes_launch i LEFT JOIN vehiculos v ON v.vin = i.vehiculo_vin LEFT JOIN dtcs d ON d.informe_id = i.id
-        WHERE i.origen <> 'semilla'
+        WHERE ($2::text IS NULL AND i.origen <> 'semilla') OR i.vin = $2
         GROUP BY i.id, v.marca, v.modelo ORDER BY i.creado_en DESC LIMIT $1`,
-      [limite],
+      [limite, vin ?? null],
     );
     return rows;
   }

@@ -24,6 +24,7 @@ import {
   crearOrden,
   progresoOrden,
   registrarTension,
+  registrarComparacionDtc,
   siguienteCodigo,
   tareasDesdeFases,
   transicionesPosibles,
@@ -466,20 +467,68 @@ describe('órdenes de trabajo', () => {
     expect(actualizarTarea(o, 'T000', { estado: 'pendiente' }, { perfil: 'jefe', ahora: AHORA }).ok).toBe(false);
   });
 
-  it('solo se cierra con todo hecho y la verificación completa', () => {
+  const pre = {
+    id: '10',
+    vin: VIN,
+    fase: 'pre',
+    dtcs: [
+      { codigo: '4A27', estado: 'activo' as const },
+      { codigo: '9CB6', estado: 'intermitente' as const },
+      { codigo: 'D90C', estado: 'historico' as const },
+    ],
+  };
+  const post = { id: '11', vin: VIN, fase: 'post', dtcs: [{ codigo: 'D90C', estado: 'historico' as const }] };
+
+  it('exporta a la OT la comparación de DTC objetivo antes/después', () => {
+    const o = avanzar(nueva(), 'presupuestada', 'aprobada', 'en_curso');
+    const r = registrarComparacionDtc(o, { pre, post }, { perfil: 'practicas', ahora: AHORA });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.orden.comparacionDtc).toMatchObject({ estado: 'pass', informePreId: '10', informePostId: '11', objetivoPorDefecto: true });
+    expect(r.orden.comparacionDtc!.objetivo.map((f) => f.codigo)).toEqual(['4A27', '9CB6']); // activos e intermitentes del previo
+    expect(r.orden.historial.at(-1)!.texto).toMatch(/^Comparación DTC PASS: 2 objetivo \(2 resueltos/);
+    // Sin informe posterior se exporta igual, pero sin verificar.
+    const sinPost = registrarComparacionDtc(o, { pre, post: null, objetivo: ['4a27'] }, { perfil: 'practicas', ahora: AHORA });
+    expect(sinPost.ok && sinPost.orden.comparacionDtc).toMatchObject({ estado: 'pending', informePostId: null, objetivoPorDefecto: false });
+  });
+
+  it('la comparación no acepta informes de otro coche, de otra fase ni repetidos', () => {
+    const o = nueva();
+    const ctx = { perfil: 'practicas' as const, ahora: AHORA };
+    expect(registrarComparacionDtc(o, { pre: { ...pre, vin: 'WBAVC31010VC43710' }, post }, ctx).ok).toBe(false);
+    expect(registrarComparacionDtc(o, { pre, post: { ...post, fase: 'pre' } }, ctx).ok).toBe(false);
+    expect(registrarComparacionDtc(o, { pre, post: { ...post, id: '10' } }, ctx).ok).toBe(false);
+    expect(registrarComparacionDtc(o, { pre: { ...pre, dtcs: [] }, post }, ctx).ok).toBe(false);
+  });
+
+  it('solo se cierra con todo hecho, la verificación completa y los DTC objetivo resueltos', () => {
     let o = avanzar(nueva(), 'presupuestada', 'aprobada', 'en_curso');
     const exp = {
-      informeLaunchPre: { id: 'a', vin: VIN },
-      informeLaunchPost: { id: 'b', vin: VIN },
+      informeLaunchPre: { id: '10', vin: VIN },
+      informeLaunchPost: { id: '11', vin: VIN },
       fotos: ['1', '2', '3', '4', '5', '6'],
     };
     const r1 = cambiarEstado(o, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: exp });
     expect(r1.ok).toBe(false);
-    if (!r1.ok) expect(r1.faltan).toHaveLength(3);
+    if (!r1.ok) expect(r1.faltan).toHaveLength(4); // 3 tareas + sin comparación
     o = { ...o, tareas: o.tareas.map((t) => ({ ...t, estado: 'hecha' as const })) };
-    const r2 = cambiarEstado(o, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: { ...exp, fotos: ['1'] } });
-    expect(r2.ok).toBe(false);
-    const r3 = cambiarEstado(o, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: exp });
+    expect(cambiarEstado(o, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: exp }).ok).toBe(false);
+
+    const sigue = registrarComparacionDtc(o, { pre, post: { ...post, dtcs: [{ codigo: '4A27', estado: 'activo' }] } }, { perfil: 'jefe', ahora: AHORA });
+    if (!sigue.ok) throw new Error(sigue.motivo);
+    const r2 = cambiarEstado(sigue.orden, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: exp });
+    expect(!r2.ok && r2.faltan).toEqual(['DTC objetivo que siguen tras reparar: 4A27']);
+
+    const bien = registrarComparacionDtc(o, { pre, post }, { perfil: 'jefe', ahora: AHORA });
+    if (!bien.ok) throw new Error(bien.motivo);
+    expect(cambiarEstado(bien.orden, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: { ...exp, fotos: ['1'] } }).ok).toBe(false);
+    const otroInforme = cambiarEstado(bien.orden, 'cerrada', {
+      perfil: 'jefe',
+      ahora: AHORA,
+      expediente: { ...exp, informeLaunchPost: { id: '12', vin: VIN } },
+    });
+    expect(!otroInforme.ok && otroInforme.faltan?.join(' ')).toMatch(/otro informe posterior/);
+    const r3 = cambiarEstado(bien.orden, 'cerrada', { perfil: 'jefe', ahora: AHORA, expediente: exp });
     expect(r3.ok && r3.orden.senior).toBe('jefe');
   });
 });

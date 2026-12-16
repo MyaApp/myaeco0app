@@ -14,6 +14,7 @@ import {
 } from '@mya/core';
 import { api, ErrorApi, perfilActual, type OrdenVista } from './api';
 import type { Caso } from './casos';
+import { ComparacionDtcOT } from './ComparacionDtcOT';
 
 /** Lo que la plantilla del técnico avisa al cambiar (sistemas cerrados y tensión medida en Batería). */
 export interface AvisoPlantilla {
@@ -179,8 +180,13 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
     });
   const cerrar = () =>
     hacer(`/ordenes/${orden.codigo}/cerrar`, {
-      informeLaunchPre: caso.informePre ? { id: caso.informePre.id, vin: caso.informePre.vin } : null,
-      informeLaunchPost: caso.informePost ? { id: caso.informePost.id, vin: caso.informePost.vin } : null,
+      // Se cierra con los mismos informes de la comparación de DTC exportada a la OT.
+      informeLaunchPre: orden.comparacionDtc
+        ? { id: orden.comparacionDtc.informePreId }
+        : caso.informePre ? { id: caso.informePre.id, vin: caso.informePre.vin } : null,
+      informeLaunchPost: orden.comparacionDtc?.informePostId
+        ? { id: orden.comparacionDtc.informePostId }
+        : caso.informePost ? { id: caso.informePost.id, vin: caso.informePost.vin } : null,
       fotos: caso.fotos,
     });
   const tarea = (t: TareaOrden, estado: EstadoTarea) => hacer(`/ordenes/${orden.codigo}/tareas/${t.id}`, { estado }, 'PATCH');
@@ -361,6 +367,15 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
           );
         })}
       </ol>
+
+      {/* Quality Gate v2.1: DTC objetivo antes/después */}
+      <ComparacionDtcOT
+        orden={orden}
+        ocupado={ocupado}
+        exportar={async (cuerpo) => {
+          await hacer(`/ordenes/${orden.codigo}/comparacion-dtc`, cuerpo);
+        }}
+      />
 
       <details className="ot-historial">
         <summary>Historial ({orden.historial.length})</summary>

@@ -68,9 +68,10 @@ con `docker compose --profile completo up -d --build` y cómo publicarla en Rend
 | GET | `/api/vehiculos`, `/api/vehiculos/:vin` | vehiculos |
 | POST | `/api/vehiculos` | registro_vin |
 | POST | `/api/vehiculos/:vin/verificacion` | cerrar_reparacion |
-| GET | `/api/launch/estado`, `/api/launch/informes`, `/api/launch/informes/:id` | plantilla |
+| GET | `/api/launch/estado`, `/api/launch/informes[?vin=]`, `/api/launch/informes/:id` | plantilla |
 | POST | `/api/launch/buscar` (Buscar ahora) · `/api/launch/importar` (cuerpo `application/pdf`) | plantilla |
 | GET · POST | `/api/asistente/estado` · `/api/asistente/preguntar` | asistente |
+| POST | `/api/ordenes/:codigo/comparacion-dtc` (DTC objetivo antes/después; sin PASS no se cierra) | ordenes |
 
 ## Launch → Drive
 
