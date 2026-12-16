@@ -26,6 +26,7 @@ services:
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
     healthCheckPath: /api/estado
+    autoDeployTrigger: commit # despliega solo cada commit en main (fijado aquí para que un rollback no lo deje apagado)
     preDeployCommand: node apps/api/dist/aplicar-esquema.js # aplica db/init (idempotente) antes de cada despliegue
     disk: # originales de los informes Launch (0,25 $/GB al mes)
       name: mya-launch
@@ -57,6 +58,7 @@ services:
     region: frankfurt
     dockerfilePath: ./apps/web/Dockerfile
     dockerContext: .
+    autoDeployTrigger: commit # despliega solo cada commit en main
     envVars:
       - fromGroup: mya-sesion
       - key: NEXT_PUBLIC_API_URL
