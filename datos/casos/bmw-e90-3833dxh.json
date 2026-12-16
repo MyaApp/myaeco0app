@@ -835,7 +835,8 @@
           "unidad": "V",
           "min": 12.5,
           "max": 13.5,
-          "fuente": "Canon MYA §6"
+          "orientativo": true,
+          "fuente": "Canon MYA §6 · valor orientativo: falta la especificación BMW para este vehículo [PENDIENTE]"
         },
         {
           "id": "bat-marcha",

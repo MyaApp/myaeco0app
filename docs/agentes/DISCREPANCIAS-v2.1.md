@@ -2,30 +2,29 @@
 
 **Fecha:** 16-12-2026 · **Documento:** [MYA-4-prompts-maestros-v2.1.md](MYA-4-prompts-maestros-v2.1.md)
 
-La v2.1 se revisó contra **MYAAPP SUPER 3.4 / Plan Maestro 5.1**, no contra esta Fusión App. Su regla de prevalencia
-manda «ante conflicto, detente, informa y registra la discrepancia; no elijas silenciosamente una versión». Este archivo
-es ese registro. **No se ha cambiado ninguna regla de `packages/core/src/mya-rules.ts`**: cada punto queda pendiente de
-decisión de dirección (CEO).
+La v2.1 se revisó contra **MYAAPP SUPER 3.4 / Plan Maestro 5.1**, no contra esta Fusión App. Dirección decidió el
+16-12-2026 **aplicar la v2.1 al código**. Este archivo registra qué se cambió y qué queda pendiente.
 
-| # | Tema | Dice la v2.1 | Hay hoy en este repo | Estado |
+| # | Tema | Dice la v2.1 | Cómo queda el repo | Estado |
 |---|---|---|---|---|
-| 1 | Health Score | `healthScore = null`, `formula_not_validated` hasta aprobar y versionar un algoritmo; no exigir verde. | MYA-HS v1 calculado con semáforo y topes (`mya-rules.ts` → `salud`, `salud.ts`), mostrado en API y web. | **Conflicto** · decidir |
-| 2 | Tarifa mano de obra | No fijar 45 €/h por defecto; sin `pricingConfig` aprobada no hay total vinculante. | `tarifa_vigente_eur_h: 45`, con nota «según el cartel legal del taller (RD 1457/1986)». | **Conflicto aparente** · la v2.1 no veía esa fuente; confirmar si el cartel cuenta como `pricingConfig` aprobada |
-| 3 | Piezas coste + 30 % | No asumir el 30 % como vigente. | Recargo 30 % en `mya-rules.ts`. | Igual que el 2 |
-| 4 | Versionado de tarifas | `pricingConfig` con versión, fecha de efecto, validador y redondeo. | Hay redondeo half-up en céntimos; faltan versión, fecha de efecto y validador explícitos. | **Hueco** |
-| 5 | Umbrales de tensión | 12,5–13,5 V reposo y 14,8 V marcha no son límites universales; comparar con especificación aplicable. | `seguridad_electrica` los aplica como rango fijo (EN RANGO / FUERA en la pantalla del técnico). | **Conflicto** · decidir |
-| 6 | Verificación / Quality Gate | Aceptación por operación; comparar DTC objetivo antes/después; un informe no tiene que estar vacío. | «Verificado» exige Launch antes y después (mismo VIN) + 6 fotos. Compatible, pero no hay comparación por DTC objetivo ni aceptación por operación. | **Hueco** |
-| 7 | Evidencias de inspección | B2C: 17 fotos exteriores/vano + 5 interiores; hash solo si lo devuelve el backend. | 6 fotos obligatorias para verificar; SHA-256 lo calcula el servidor (correcto). | Ámbitos distintos (B2C frente a cierre de taller) · revisar |
-| 8 | Estados de expediente | `draft → pending → validated → approved → in_progress → verified → closed` + `blocked/rejected/needs_review/partial`. | OT: `abierta → presupuestada → aprobada → en_curso → cerrada`. | **Hueco** · decidir si se mapean |
-| 9 | Sobre entre agentes | `mya-agent-envelope/1.0` con `caseId`, `consentRef`, `sourceTrace`… | No existe. | **Pendiente de implementar** |
-| 10 | Consentimientos B2C | Cuatro decisiones separadas (alta, envío al taller, recordatorios, marketing). | No hay flujo de consentimiento en la app. | **Pendiente** |
-| 11 | Conectores | Estados `export_ready` / `pending_connector` / `synced` solo con acuse real. | Launch → Drive real; no hay CRM, WhatsApp ni agenda. | Coherente; falta modelar los estados |
-| 12 | Skills previstas | Nombres como `mya-presupuesto-automatizado` (45 €/h + 30 %). | La skill instalada `mya-presupuesto-automatizado` aplica 45 €/h y 30 %, igual que el repo y en contra de la v2.1. | Conflicto entre skill y v2.1 · igual que el 2 |
-| 14 | Paleta y fuentes | #040911, #3fd26a, #a6e22e, #1e9be0 y Oswald/Barlow «por cotejar»; nunca #00FF87. | Los cuatro hex ya son tokens `--mya-*` en `apps/web/app/globals.css` (Oswald / Barlow / JetBrains Mono). No hay #00FF87. | Compatible · falta el brand kit vectorial |
-| 13 | Prompt del MYAasistente | Técnico: mantra «Medir antes de sustituir…», etiquetas `observacion`/`hipotesis`/… | `apps/api/src/asistente/asistente.service.ts` ya separa «Dato:» / «Sospecha:» y aplica la regla anti-invención. | Compatible · se puede alinear el texto |
+| 1 | Health Score | `null` / `formula_not_validated` hasta aprobar y versionar; seguridad, prioridad y score separados. | `evaluarSalud` devuelve `healthScore = null` mientras `REGLAS.salud.formula.estado` no sea «aprobada» con responsable y fecha. Avisos de seguridad y prioridad de revisión siempre. API `/api/salud` y web muestran N/D. `calcularSalud` queda solo para validar la fórmula. | ✅ Aplicado |
+| 2 | Tarifa mano de obra | Sin `pricingConfig` aprobada no hay total vinculante. | `REGLAS.tarifas_config` (versión, estado, fecha de efecto, quién aprueba). Sin aprobar → `tipo: 'estimate'`, `vinculante: false`, aviso `TARIFAS_SIN_APROBAR`. | ✅ Aplicado |
+| 3 | Piezas coste + 30 % | No asumir el 30 % como vigente. | Igual que el 2: el 30 % solo cuenta en presupuesto firme con la configuración aprobada. | ✅ Aplicado |
+| 4 | Versionado de tarifas | Versión, fecha de efecto, validador y redondeo. | En `tarifas_config`. Cada presupuesto lleva `tarifas` (versión y estado) y `validezDiasHabiles: 12`. | ✅ Aplicado |
+| 5 | Umbrales de tensión | No universales; comparar con la especificación aplicable. | `comprobarTension(reposo, marcha, especificacion)`: solo hay «apto» con especificación OEM con fuente. Sin ella, estados en ámbar «(orientativa)». OT, panel del técnico y plantilla exigen la especificación; el rango de reposo del canon en el caso BMW queda marcado `orientativo`. | ✅ Aplicado |
+| 6 | Quality Gate | Aceptación por operación; DTC objetivo antes/después; códigos nuevos explicados. | `compararDtcObjetivo` en el core (resuelto / persistente / histórico / no verificable + nuevos). | ⚠️ Core hecho; falta conectarlo al cierre de la OT (no hay DTC objetivo por operación en la OT) |
+| 7 | Evidencias B2C | 17 + 5 fotos; hash solo del backend. | El cierre de taller sigue con 6 fotos; el SHA-256 ya lo calcula el servidor. | ⏳ Flujo B2C pendiente (no existe en la app) |
+| 8 | Estados de expediente | `draft → … → closed` + excepciones. | `validarCambioEstado` en `gobierno.ts` (uno en uno, actor/fecha/motivo/evidencia, el modelo no levanta bloqueos de seguridad ni declara «verified»). La OT mantiene su ciclo propio. | ⚠️ Core hecho; sin persistencia del expediente común |
+| 9 | Sobre entre agentes | `mya-agent-envelope/1.0`. | `crearSobre` filtra los campos por traspaso (`REGLAS.gobierno.traspasos`); Oficina nunca recibe diagnosis. | ✅ Core |
+| 10 | Consentimientos B2C | Cuatro decisiones separadas. | `consiente(c, finalidad)` con versión del aviso; B2C → Técnico exige `compartir_con_taller`. | ⚠️ Core hecho; falta la pantalla del cliente y su almacenamiento |
+| 11 | Conectores | `export_ready` / `pending_connector` / `synced` con acuse real. | No hay CRM, WhatsApp ni agenda conectados. | ⏳ Pendiente |
+| 12 | Skills previstas | `mya-presupuesto-automatizado` con 45 €/h + 30 %. | La skill instalada sigue diciendo 45 €/h + 30 % fijo: contradice la v2.1. | ⏳ Actualizar la skill (fuera de este repo) |
+| 13 | Prompt del MYAasistente | Mantra y límites del técnico. | Instrucciones ampliadas: mantra, sin confirmar causas ni autorizar, tensión contra OEM, sin score, PDF ≠ conexión en vivo. | ✅ Aplicado |
+| 14 | Paleta y fuentes | Hex y Oswald/Barlow por cotejar; nunca #00FF87. | Ya son tokens `--mya-*`; no hay #00FF87. | Compatible · falta el brand kit vectorial |
 
-## Decisiones que necesita dirección
+## Para volver a tener presupuesto firme y Score de Salud
 
-1. **Health Score:** ¿mantener MYA-HS v1 como versión aprobada (y documentar su validación) o pasar a `null / N/D` como pide la v2.1?
-2. **Tarifas:** ¿el cartel legal del taller con 45 €/h y el 30 % cuentan como `pricingConfig` aprobada? Si sí, falta añadirle versión y fecha de efecto.
-3. **Tensión:** ¿convertir los umbrales en valores por defecto «orientativos» que cede ante la especificación OEM del vehículo?
+Lo decide dirección y se cambia **solo** en `packages/core/src/mya-rules.ts`:
+
+- `tarifas_config`: `estado: "aprobada"`, `fecha_efecto` y `aprobada_por`. Hasta entonces ninguna OT pasa a «aprobada».
+- `salud.formula`: `estado: "aprobada"`, `aprobada_por` y `fecha_aprobacion`, después de validar MYA-HS v1 con expedientes reales.

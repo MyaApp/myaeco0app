@@ -20,6 +20,7 @@ import {
   esEstadoOrden,
   progresoOrden,
   registrarTension,
+  type EspecTension,
   tareasDesdeFases,
   transicionesPosibles,
   vinValido,
@@ -166,8 +167,16 @@ export class OrdenesController {
   /** Tensión medida por el técnico (reposo y en marcha). Sin ella no se empiezan las tareas que la exigen. */
   @Post(':codigo/tension')
   @RequiereModulo('ordenes')
-  async tension(@Param('codigo') codigo: string, @Body() body: { reposoV?: number; marchaV?: number }, @PerfilActual() perfil: PerfilId) {
-    return this.aplicar(codigo, perfil, (o, ahora) => registrarTension(o, Number(body?.reposoV), Number(body?.marchaV), { perfil, ahora }));
+  async tension(
+    @Param('codigo') codigo: string,
+    @Body() body: { reposoV?: number; marchaV?: number; especificacion?: EspecTension | null },
+    @PerfilActual() perfil: PerfilId,
+  ) {
+    const e = body?.especificacion;
+    const espec = e
+      ? { reposoMinV: Number(e.reposoMinV), reposoMaxV: Number(e.reposoMaxV), marchaMaxV: Number(e.marchaMaxV), fuente: String(e.fuente ?? '') }
+      : null;
+    return this.aplicar(codigo, perfil, (o, ahora) => registrarTension(o, Number(body?.reposoV), Number(body?.marchaV), { perfil, ahora }, espec));
   }
 
   /* ── Utilidades ─────────────────────────────────────── */

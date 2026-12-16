@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { evaluarSaludExpediente } from '@mya/core';
+import { evaluarSalud } from '@mya/core';
 import { CASOS } from '@/components/casos';
 
 export default function Vehiculos() {
@@ -11,7 +11,7 @@ export default function Vehiculos() {
       <div className="barra-verde" />
       <div className="rejilla">
         {CASOS.map((c) => {
-          const s = evaluarSaludExpediente({ dtcs: c.dtcs });
+          const s = evaluarSalud({ dtcs: c.dtcs });
           const activos = c.dtcs.filter((d) => d.estado === 'activo').length;
           return (
             <Link key={c.id} href={`/vehiculos/${c.vehiculo.vin}`} className="tarjeta">
@@ -19,8 +19,8 @@ export default function Vehiculos() {
               <h3>{c.vehiculo.marca} {c.vehiculo.modelo}</h3>
               <p className="mono" style={{ fontSize: '0.85rem' }}>{c.vehiculo.vin}</p>
               <p>
-                {c.dtcs.length} DTC · <span className="rojo">{activos} activos</span> · salud{' '}
-                {s.calculable ? <span className={s.resultado.semaforo}>{s.resultado.puntuacion}</span> : <span className="ambar">pendiente</span>}
+                {c.dtcs.length} DTC · <span className="rojo">{activos} activos</span> · salud {s.healthScore ?? 'N/D'}
+                {s.safetyFlags.length > 0 && <> · <span className="rojo">{s.safetyFlags.length} aviso(s) de seguridad</span></>}
               </p>
             </Link>
           );

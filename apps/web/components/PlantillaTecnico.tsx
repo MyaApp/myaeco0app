@@ -95,13 +95,13 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
     !!bat &&
     ['bat-reposo', 'bat-marcha'].every((id) => {
       const c = bat.comprobaciones.find((x) => x.id === id);
-      return c && evaluarMedida(c, regBat.medidas[id]) === 'en_rango';
+      return c && !c.orientativo && evaluarMedida(c, regBat.medidas[id]) === 'en_rango';
     });
   const pideTension = misFases.some((f) => f.requiereTension) && actual !== 'Batería';
   const bloqueoReparar = dependeDe.length
     ? `Antes de reparar aquí, cierra: ${dependeDe.join(', ')}.`
     : pideTension && !tensionOk
-      ? 'Antes de reparar aquí, apunta en Batería la tensión en reposo y en marcha, y que salgan EN RANGO.'
+      ? 'Antes de reparar aquí, apunta en Batería la tensión en reposo y en marcha, comparada con la especificación del fabricante (un rango orientativo no basta).'
       : null;
   const faseMaxima: FasePlan = bloqueoReparar && plan.faseMaxima !== 'comprobar' && !reg.piezaMontada ? 'comprobar' : plan.faseMaxima;
   const faseVista: FasePlan = (() => {
@@ -327,7 +327,10 @@ export function PlantillaTecnico({ caso, clave: claveProp, conFicha = true }: { 
                           })
                         }
                       />
-                      <strong className={RESULTADO[res!].clase} aria-live="polite">{RESULTADO[res!].texto}</strong>
+                      <strong className={RESULTADO[res!].clase} aria-live="polite">
+                        {RESULTADO[res!].texto}
+                        {c.orientativo && res !== 'sin_medida' ? ' (orientativo)' : ''}
+                      </strong>
                     </div>
                   ) : (
                     <div className="comp-check" role="group" aria-label={c.texto} data-comp={c.id}>

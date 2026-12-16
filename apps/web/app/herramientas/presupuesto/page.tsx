@@ -16,7 +16,7 @@ export default function PresupuestoPage() {
       <h1>Presupuesto</h1>
       <p className="subtitulo">
         Mano de obra {REGLAS.mano_de_obra.tarifa_vigente_eur_h} €/h · piezas a coste + {REGLAS.moneda.margen_piezas * 100} % · IVA{' '}
-        {REGLAS.moneda.iva * 100} %
+        {REGLAS.moneda.iva * 100} % · tarifas {REGLAS.tarifas_config.version} ({REGLAS.tarifas_config.estado === 'aprobada' ? 'aprobadas' : 'pendientes de aprobación'})
       </p>
       <div className="barra-verde" />
 
@@ -97,11 +97,14 @@ export default function PresupuestoPage() {
             <tr><td>Base imponible</td><td className="num">{formatearEuros(p.baseImponibleCent)}</td></tr>
             <tr><td>IVA {REGLAS.moneda.iva * 100} %</td><td className="num">{formatearEuros(p.ivaCent)}</td></tr>
             <tr>
-              <td><strong>Total{p.totalProvisional ? ' (provisional)' : ''}</strong></td>
+              <td><strong>Total{p.vinculante ? '' : ' · estimación no vinculante'}{p.totalProvisional ? ' (provisional)' : ''}</strong></td>
               <td className="num total">{formatearEuros(p.totalCent)}</td>
             </tr>
           </tbody>
         </table>
+        <p className="nota-ambar">
+          {p.vinculante ? 'Presupuesto firme' : 'Estimación orientativa'} · validez mínima {p.validezDiasHabiles} días hábiles (RD 1457/1986, art. 14).
+        </p>
         <h3 style={{ marginTop: '1.2rem', fontSize: '1rem' }}>Advertencias transparentes</h3>
         <ul className="lista-mya">{p.advertenciasTransparentes.map((t) => <li key={t}>{t}</li>)}</ul>
       </section>

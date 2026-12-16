@@ -1,7 +1,7 @@
 import { REGLAS as reglas } from './mya-rules.js';
 import { puede, type Modulo, type PerfilId } from './perfiles.js';
 import type { Presupuesto } from './presupuesto.js';
-import { comprobarTension, comprobarVerificacion, type Expediente } from './verificacion.js';
+import { comprobarTension, comprobarVerificacion, especTensionValida, type EspecTension, type Expediente } from './verificacion.js';
 
 /**
  * Órdenes de trabajo (OT) del taller.
@@ -22,7 +22,7 @@ export interface TareaOrden {
   horas: number | null;
   /** Ids de tareas que tienen que estar hechas antes. */
   requiere: string[];
-  /** Si true, no se empieza sin tensión en reposo y en marcha EN RANGO. */
+  /** Si true, no se empieza sin tensión en reposo y en marcha conforme a la especificación del fabricante. */
   requiereTension: boolean;
   estado: EstadoTarea;
   responsable: string | null;
@@ -45,7 +45,8 @@ export interface OrdenTrabajo {
   senior: string | null;
   tareas: TareaOrden[];
   presupuesto: Presupuesto | null;
-  tension: { reposoV: number; marchaV: number; fecha: string } | null;
+  /** Medidas reales y la especificación OEM con la que se comparan (v2.1: sin especificación no hay «apto»). */
+  tension: { reposoV: number; marchaV: number; fecha: string; especificacion?: EspecTension | null } | null;
   historial: EventoOrden[];
   creadaEn: string;
   cerradaEn: string | null;
@@ -142,7 +143,7 @@ const conEvento = (o: OrdenTrabajo, perfil: PerfilId, texto: string, ahora: stri
 /**
  * Cambia el estado de la orden si la regla lo permite:
  * - presupuestada: hace falta un presupuesto sin errores (tarifa no vigente, Eco en sistema crítico…).
- * - aprobada: el presupuesto no puede tener precios «a consultar» (según canon).
+ * - aprobada: presupuesto vinculante (tarifas aprobadas, sin precios «a consultar» ni errores).
  * - cerrada: todas las tareas hechas y verificación completa (Launch antes/después + 6 fotos, mismo VIN).
  */
 export function cambiarEstado(
@@ -168,6 +169,13 @@ export function cambiarEstado(
     if (!o.presupuesto) return { ok: false, motivo: 'Falta el presupuesto.' };
     if (o.presupuesto.totalProvisional && !reglas.ordenes.aprobar_con_total_provisional) {
       return { ok: false, motivo: 'El presupuesto tiene piezas «a consultar»: cierra los precios antes de la aprobación del cliente.' };
+    }
+    // v2.1: una estimación orientativa nunca se presenta como presupuesto firme.
+    if (o.presupuesto.vinculante !== true) {
+      return {
+        ok: false,
+        motivo: 'El presupuesto es una estimación no vinculante: las tarifas no están aprobadas (pricingConfig). Dirección tiene que aprobarlas antes de que el cliente acepte.',
+      };
     }
     return { ok: true, orden: conEvento(o, ctx.perfil, 'El cliente aprueba el presupuesto', ctx.ahora, { estado: destino }) };
   }
@@ -200,8 +208,10 @@ export function bloqueoTarea(o: OrdenTrabajo, t: TareaOrden): string | null {
   const pendientes = t.requiere.filter((id) => o.tareas.find((x) => x.id === id)?.estado !== 'hecha');
   if (pendientes.length) return `Antes hay que terminar: ${pendientes.join(', ')}.`;
   if (t.requiereTension) {
-    const tens = o.tension ? comprobarTension(o.tension.reposoV, o.tension.marchaV) : null;
-    if (!tens?.apto) return 'Apunta la tensión en reposo y en marcha, y que salgan EN RANGO.';
+    const tens = o.tension ? comprobarTension(o.tension.reposoV, o.tension.marchaV, o.tension.especificacion) : null;
+    if (!tens) return 'Apunta la tensión en reposo y en marcha, con la especificación del fabricante.';
+    if (tens.referencia !== 'oem') return 'Falta la especificación del fabricante (con fuente) para comparar la tensión.';
+    if (!tens.apto) return 'La tensión no cumple la especificación del fabricante.';
   }
   return null;
 }
@@ -237,16 +247,27 @@ export function actualizarTarea(
 }
 
 /** Guarda la tensión medida por el técnico (no se pide si no hay medida). */
-export function registrarTension(o: OrdenTrabajo, reposoV: number, marchaV: number, ctx: { perfil: PerfilId; ahora: string }): Resultado {
+export function registrarTension(
+  o: OrdenTrabajo,
+  reposoV: number,
+  marchaV: number,
+  ctx: { perfil: PerfilId; ahora: string },
+  especificacion?: EspecTension | null,
+): Resultado {
   if (![reposoV, marchaV].every((v) => typeof v === 'number' && Number.isFinite(v) && v > 0)) {
     return { ok: false, motivo: 'Faltan las dos medidas de tensión (reposo y en marcha).' };
   }
-  const r = comprobarTension(reposoV, marchaV);
+  if (especificacion && !especTensionValida(especificacion)) {
+    return { ok: false, motivo: 'La especificación del fabricante está incompleta: reposo mín./máx., marcha máx. y fuente.' };
+  }
+  const espec = especificacion ?? null;
+  const r = comprobarTension(reposoV, marchaV, espec);
   const fmt = (v: number) => String(v).replace('.', ',');
+  const veredicto = r.referencia === 'oem' ? (r.apto ? `CONFORME a ${espec!.fuente}` : `FUERA de ${espec!.fuente}`) : 'SIN ESPECIFICACIÓN OEM';
   return {
     ok: true,
-    orden: conEvento(o, ctx.perfil, `Tensión ${fmt(reposoV)} V reposo / ${fmt(marchaV)} V marcha · ${r.apto ? 'EN RANGO' : 'FUERA'}`, ctx.ahora, {
-      tension: { reposoV, marchaV, fecha: ctx.ahora },
+    orden: conEvento(o, ctx.perfil, `Tensión ${fmt(reposoV)} V reposo / ${fmt(marchaV)} V marcha · ${veredicto}`, ctx.ahora, {
+      tension: { reposoV, marchaV, fecha: ctx.ahora, especificacion: espec },
     }),
   };
 }

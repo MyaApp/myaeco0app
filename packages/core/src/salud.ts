@@ -49,6 +49,9 @@ export function semaforoDe(puntuacion: number): Semaforo {
 }
 
 /**
+ * SOLO PARA VALIDAR LA FÓRMULA. No se muestra al cliente ni al taller mientras
+ * `REGLAS.salud.formula.estado` no sea «aprobada»: usa `evaluarSalud`.
+ *
  * MYA-HS v1: 100 − correctivo − mantenimiento − antigüedad, mínimo 5.
  * Pesos: seguridad 15, motor 10, resto 5 · activo ×1, intermitente ×0,5, histórico ×0.
  * Máximo 3 códigos por subsistema (se cuentan los de mayor penalización).
@@ -115,6 +118,7 @@ export type EvaluacionSalud =
 /**
  * Calcula MYA-HS v1 solo si todos los DTC tienen estado (activo, intermitente o histórico).
  * Si falta alguno, no se inventa: devuelve qué códigos hay que volver a leer.
+ * Uso interno de validación: no comprueba si la fórmula está aprobada (eso lo hace `evaluarSalud`).
  */
 export function evaluarSaludExpediente(entrada: Omit<EntradaSalud, 'dtcs'> & { dtcs: DtcExpediente[] }): EvaluacionSalud {
   const sinEstado = entrada.dtcs.filter((d) => d.estado === 'sin_estado').map((d) => d.codigo);
@@ -126,4 +130,61 @@ export function evaluarSaludExpediente(entrada: Omit<EntradaSalud, 'dtcs'> & { d
     };
   }
   return { calculable: true, resultado: calcularSalud({ ...entrada, dtcs: entrada.dtcs as Dtc[] }) };
+}
+
+/* ── Prompts maestros v2.1: seguridad, prioridad y puntuación por separado ─── */
+
+export type EstadoScoreSalud = 'formula_not_validated' | 'faltan_estados' | 'calculado';
+
+export interface SaludVehiculo {
+  /** null mientras la fórmula no esté aprobada o falten estados de DTC. */
+  healthScore: number | null;
+  healthScoreStatus: EstadoScoreSalud;
+  /** Solo con fórmula aprobada; si no, null (no se pintan bandas). */
+  semaforo: Semaforo | null;
+  modelo: string;
+  /** DTC activos o intermitentes de frenos, dirección o airbag: se avisan primero, haya o no score. */
+  safetyFlags: string[];
+  /** Prioridad de revisión: alta si hay indicio de seguridad o el coche no arranca. No es un score. */
+  prioridadRevision: 'alta' | 'normal';
+  /** Códigos sin estado presente/histórico en el informe. */
+  sinEstado: string[];
+  motivo: string | null;
+}
+
+export function formulaSaludAprobada(): boolean {
+  const f = S.formula;
+  return f.estado === 'aprobada' && !!f.aprobada_por && !!f.fecha_aprobacion;
+}
+
+/**
+ * Lo que se enseña de la salud de un vehículo. Separa riesgo de seguridad, prioridad de revisión
+ * y puntuación. La puntuación solo existe si la fórmula está aprobada y versionada en mya-rules.
+ */
+export function evaluarSalud(
+  entrada: Omit<EntradaSalud, 'dtcs'> & { dtcs: DtcExpediente[] },
+  aprobada: boolean = formulaSaludAprobada(),
+): SaludVehiculo {
+  const safetyFlags = entrada.dtcs
+    .filter((d) => (d.estado === 'activo' || d.estado === 'intermitente') && categoriaDe(d as Dtc) === 'seguridad')
+    .map((d) => `${d.codigo} · ${d.sistema} (${d.estado})`);
+  const sinEstado = entrada.dtcs.filter((d) => d.estado === 'sin_estado').map((d) => d.codigo);
+  const base = {
+    modelo: S.modelo,
+    safetyFlags,
+    prioridadRevision: (safetyFlags.length || entrada.noArranca ? 'alta' : 'normal') as SaludVehiculo['prioridadRevision'],
+    sinEstado,
+  };
+  if (!aprobada) {
+    return {
+      ...base,
+      healthScore: null,
+      healthScoreStatus: 'formula_not_validated',
+      semaforo: null,
+      motivo: `${S.modelo} no está validada ni aprobada: el Score de Salud no se calcula (N/D).`,
+    };
+  }
+  const ev = evaluarSaludExpediente(entrada);
+  if (!ev.calculable) return { ...base, healthScore: null, healthScoreStatus: 'faltan_estados', semaforo: null, motivo: ev.motivo };
+  return { ...base, healthScore: ev.resultado.puntuacion, healthScoreStatus: 'calculado', semaforo: ev.resultado.semaforo, motivo: null };
 }

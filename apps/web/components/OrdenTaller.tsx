@@ -45,7 +45,7 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<{ texto: string; faltan: string[] } | null>(null);
   const [plantilla, setPlantilla] = useState<AvisoPlantilla | null>(null);
-  const [tension, setTension] = useState({ reposo: '', marcha: '' });
+  const [tension, setTension] = useState({ reposo: '', marcha: '', reposoMin: '', reposoMax: '', marchaMax: '', fuente: '' });
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -165,7 +165,7 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
   const idxEstado = ESTADOS.indexOf(orden.estado);
   // La puerta de tensión solo se enseña cuando es lo único que frena una tarea (sus dependencias ya están hechas).
   const pendientesTension = orden.tareas.some((t) => t.requiereTension && t.estado !== 'hecha' && orden.bloqueos[t.id]?.includes('tensión'));
-  const tensActual = orden.tension ? comprobarTension(orden.tension.reposoV, orden.tension.marchaV) : null;
+  const tensActual = orden.tension ? comprobarTension(orden.tension.reposoV, orden.tension.marchaV, orden.tension.especificacion) : null;
   const tensPlantilla = plantilla?.tension;
   const listasEnPlantilla = orden.tareas.filter(
     (t) => t.sistema && t.estado === 'en_curso' && plantilla?.cerrados.includes(t.sistema),
@@ -184,7 +184,13 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
       fotos: caso.fotos,
     });
   const tarea = (t: TareaOrden, estado: EstadoTarea) => hacer(`/ordenes/${orden.codigo}/tareas/${t.id}`, { estado }, 'PATCH');
-  const guardarTension = (reposoV: number, marchaV: number) => hacer(`/ordenes/${orden.codigo}/tension`, { reposoV, marchaV });
+  const n = (v: string) => Number(v.replace(',', '.'));
+  const guardarTension = () =>
+    hacer(`/ordenes/${orden.codigo}/tension`, {
+      reposoV: n(tension.reposo),
+      marchaV: n(tension.marcha),
+      especificacion: { reposoMinV: n(tension.reposoMin), reposoMaxV: n(tension.reposoMax), marchaMaxV: n(tension.marchaMax), fuente: tension.fuente.trim() },
+    });
 
   return (
     <details className="tarjeta ot" open aria-label="Orden de trabajo" id="orden">
@@ -215,6 +221,7 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
           <>
             {' · '}Presupuesto: <span className="mono">{formatearEuros(orden.presupuesto.totalCent)}</span>
             {orden.presupuesto.totalProvisional && <span className="nota-ambar"> (provisional)</span>}
+            {orden.presupuesto.vinculante !== true && <span className="nota-ambar"> · estimación no vinculante (tarifas sin aprobar)</span>}
           </>
         )}
       </p>
@@ -259,33 +266,54 @@ export function OrdenTaller({ caso }: { caso: Caso }) {
       {/* Puerta de tensión */}
       {pendientesTension && orden.estado === 'en_curso' && !tensActual?.apto && (
         <div className="puerta">
-          <strong>PUERTA de tensión:</strong> sin reposo entre {coma(REGLAS.seguridad_electrica.reposo_min_v)} y {coma(REGLAS.seguridad_electrica.reposo_max_v)} V y
-          marcha por debajo de {coma(REGLAS.seguridad_electrica.marcha_max_v)} V no se empiezan las tareas que programan o codifican.
-          {tensActual && <p className="rojo">Última medida: {coma(orden.tension!.reposoV)} V / {coma(orden.tension!.marchaV)} V · FUERA</p>}
-          {tensPlantilla?.reposoV !== undefined && tensPlantilla?.marchaV !== undefined ? (
+          <strong>PUERTA de tensión:</strong> las tareas que programan o codifican esperan a que la tensión en reposo y en marcha cumpla
+          la especificación del fabricante para este vehículo ({coma(REGLAS.seguridad_electrica.reposo_min_v)}–{coma(REGLAS.seguridad_electrica.reposo_max_v)} V
+          y &lt; {coma(REGLAS.seguridad_electrica.marcha_max_v)} V solo orientan).
+          {tensActual && (
+            <p className="rojo">
+              Última medida: {coma(orden.tension!.reposoV)} V / {coma(orden.tension!.marchaV)} V ·{' '}
+              {tensActual.referencia === 'oem' ? 'FUERA de especificación' : 'sin especificación OEM'}
+            </p>
+          )}
+          <form
+            className="fila"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void guardarTension();
+            }}
+          >
+            {(
+              [
+                ['reposo', 'Reposo medido (V)'],
+                ['marcha', 'En marcha medido (V)'],
+                ['reposoMin', 'Espec. reposo mín. (V)'],
+                ['reposoMax', 'Espec. reposo máx. (V)'],
+                ['marchaMax', 'Espec. marcha máx. (V)'],
+              ] as const
+            ).map(([k, etiqueta]) => (
+              <div key={k}>
+                <label htmlFor={`ot-${k}`}>{etiqueta}</label>
+                <input id={`ot-${k}`} inputMode="decimal" className="mono" value={tension[k]} onChange={(e) => setTension({ ...tension, [k]: e.target.value })} />
+              </div>
+            ))}
+            <div>
+              <label htmlFor="ot-fuente">Fuente de la especificación</label>
+              <input id="ot-fuente" placeholder="ISTA, ElsaWin, Autodata…" value={tension.fuente} onChange={(e) => setTension({ ...tension, fuente: e.target.value })} />
+            </div>
+            <button className="boton" disabled={ocupado || !tension.reposo || !tension.marcha || !tension.reposoMin || !tension.reposoMax || !tension.marchaMax || !tension.fuente.trim()}>
+              Apuntar tensión
+            </button>
+          </form>
+          {tensPlantilla?.reposoV !== undefined && tensPlantilla?.marchaV !== undefined && !tension.reposo && (
             <p>
-              <button className="boton secundario" disabled={ocupado} onClick={() => void guardarTension(tensPlantilla.reposoV!, tensPlantilla.marchaV!)}>
-                Usar lo medido en Batería: {coma(tensPlantilla.reposoV)} V / {coma(tensPlantilla.marchaV)} V
+              <button
+                className="enlace"
+                type="button"
+                onClick={() => setTension({ ...tension, reposo: coma(tensPlantilla.reposoV!), marcha: coma(tensPlantilla.marchaV!) })}
+              >
+                Rellenar con lo medido en Batería: {coma(tensPlantilla.reposoV)} V / {coma(tensPlantilla.marchaV)} V
               </button>
             </p>
-          ) : (
-            <form
-              className="fila"
-              onSubmit={(e) => {
-                e.preventDefault();
-                void guardarTension(Number(tension.reposo.replace(',', '.')), Number(tension.marcha.replace(',', '.')));
-              }}
-            >
-              <div>
-                <label htmlFor="ot-reposo">Reposo (V)</label>
-                <input id="ot-reposo" inputMode="decimal" className="mono" value={tension.reposo} onChange={(e) => setTension({ ...tension, reposo: e.target.value })} />
-              </div>
-              <div>
-                <label htmlFor="ot-marcha">En marcha (V)</label>
-                <input id="ot-marcha" inputMode="decimal" className="mono" value={tension.marcha} onChange={(e) => setTension({ ...tension, marcha: e.target.value })} />
-              </div>
-              <button className="boton" disabled={ocupado || !tension.reposo || !tension.marcha}>Apuntar tensión</button>
-            </form>
           )}
         </div>
       )}

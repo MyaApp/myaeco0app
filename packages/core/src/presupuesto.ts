@@ -22,7 +22,7 @@ export interface LineaPieza {
 
 export interface Aviso {
   nivel: 'error' | 'aviso';
-  codigo: 'TARIFA_NO_VIGENTE' | 'ECO_EN_SISTEMA_CRITICO' | 'PRECIO_A_CONSULTAR' | 'CANTIDAD_INVALIDA';
+  codigo: 'TARIFA_NO_VIGENTE' | 'ECO_EN_SISTEMA_CRITICO' | 'PRECIO_A_CONSULTAR' | 'CANTIDAD_INVALIDA' | 'TARIFAS_SIN_APROBAR';
   mensaje: string;
 }
 
@@ -34,22 +34,54 @@ export interface Presupuesto {
   totalCent: number;
   /** true si hay líneas «a consultar»: el total no es definitivo. */
   totalProvisional: boolean;
+  /**
+   * v2.1: «estimate» (orientativo) mientras la pricingConfig no esté aprobada o haya precios a consultar;
+   * «firm_quote» solo con tarifas aprobadas, sin errores y sin líneas a consultar.
+   */
+  tipo: 'estimate' | 'firm_quote';
+  vinculante: boolean;
+  tarifas: { version: string; estado: string; fechaEfecto: string | null; aprobadaPor: string | null };
+  /** RD 1457/1986 art. 14: validez mínima del presupuesto escrito. */
+  validezDiasHabiles: number;
   avisos: Aviso[];
   advertenciasTransparentes: string[];
 }
 
 const TARIFA = reglas.mano_de_obra.tarifa_vigente_eur_h;
+
+export interface ConfigTarifas {
+  version: string;
+  estado: 'pendiente_aprobacion' | 'aprobada';
+  fecha_efecto: string | null;
+  aprobada_por: string | null;
+}
+
+/** La pricingConfig solo cuenta como aprobada con estado, fecha de efecto y responsable. */
+export function tarifasAprobadas(c: ConfigTarifas = reglas.tarifas_config): boolean {
+  return c.estado === 'aprobada' && !!c.fecha_efecto && !!c.aprobada_por;
+}
 const CRITICOS = new Set<string>(reglas.sistemas_criticos_sin_eco);
 
 /**
  * Calcula un presupuesto según MYA Core 1.4:
  * mano de obra a 45 €/h, piezas a coste + 30 %, IVA 21 % desglosado.
  */
-export function calcularPresupuesto(entrada: {
-  manoObra: LineaManoObra[];
-  piezas: LineaPieza[];
-}): Presupuesto {
+export function calcularPresupuesto(
+  entrada: {
+    manoObra: LineaManoObra[];
+    piezas: LineaPieza[];
+  },
+  config: ConfigTarifas = reglas.tarifas_config,
+): Presupuesto {
   const avisos: Aviso[] = [];
+  const aprobadas = tarifasAprobadas(config);
+  if (!aprobadas) {
+    avisos.push({
+      nivel: 'aviso',
+      codigo: 'TARIFAS_SIN_APROBAR',
+      mensaje: `Tarifas ${config.version} pendientes de aprobación: estimación orientativa, no vinculante.`,
+    });
+  }
 
   const manoObra = entrada.manoObra.map((l) => {
     const tarifa = l.tarifaEurHora ?? TARIFA;
@@ -90,13 +122,19 @@ export function calcularPresupuesto(entrada: {
     manoObra.reduce((s, l) => s + l.importeCent, 0) + piezas.reduce((s, p) => s + (p.importeCent ?? 0), 0);
   const ivaCent = multiplicar(baseImponibleCent, reglas.moneda.iva);
 
+  const totalProvisional = piezas.some((p) => p.aConsultar);
+  const vinculante = aprobadas && !totalProvisional && !avisos.some((a) => a.nivel === 'error');
   return {
     manoObra,
     piezas,
     baseImponibleCent,
     ivaCent,
     totalCent: baseImponibleCent + ivaCent,
-    totalProvisional: piezas.some((p) => p.aConsultar),
+    totalProvisional,
+    tipo: vinculante ? 'firm_quote' : 'estimate',
+    vinculante,
+    tarifas: { version: config.version, estado: config.estado, fechaEfecto: config.fecha_efecto, aprobadaPor: config.aprobada_por },
+    validezDiasHabiles: reglas.presupuesto_legal.validez_minima_dias_habiles,
     avisos,
     advertenciasTransparentes: [...reglas.advertencias_transparentes],
   };

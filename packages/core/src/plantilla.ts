@@ -12,6 +12,11 @@ export interface Comprobacion {
   /** Rango solo si viene de una fuente documentada. Sin rango no se juzga. */
   min?: number;
   max?: number;
+  /**
+   * v2.1: el rango es genérico (canon), no la especificación del fabricante para este vehículo.
+   * Orienta al técnico, pero no abre puertas de seguridad.
+   */
+  orientativo?: boolean;
   /** De dónde sale el rango o el procedimiento (fabricante, informe, canon). */
   fuente?: string;
 }
