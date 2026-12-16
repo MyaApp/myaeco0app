@@ -20,6 +20,9 @@ import {
   esEstadoOrden,
   progresoOrden,
   registrarTension,
+  registrarComparacionDtc,
+  type InformeParaComparar,
+  type EspecTension,
   tareasDesdeFases,
   transicionesPosibles,
   vinValido,
@@ -166,8 +169,48 @@ export class OrdenesController {
   /** Tensión medida por el técnico (reposo y en marcha). Sin ella no se empiezan las tareas que la exigen. */
   @Post(':codigo/tension')
   @RequiereModulo('ordenes')
-  async tension(@Param('codigo') codigo: string, @Body() body: { reposoV?: number; marchaV?: number }, @PerfilActual() perfil: PerfilId) {
-    return this.aplicar(codigo, perfil, (o, ahora) => registrarTension(o, Number(body?.reposoV), Number(body?.marchaV), { perfil, ahora }));
+  async tension(
+    @Param('codigo') codigo: string,
+    @Body() body: { reposoV?: number; marchaV?: number; especificacion?: EspecTension | null },
+    @PerfilActual() perfil: PerfilId,
+  ) {
+    const e = body?.especificacion;
+    const espec = e
+      ? { reposoMinV: Number(e.reposoMinV), reposoMaxV: Number(e.reposoMaxV), marchaMaxV: Number(e.marchaMaxV), fuente: String(e.fuente ?? '') }
+      : null;
+    return this.aplicar(codigo, perfil, (o, ahora) => registrarTension(o, Number(body?.reposoV), Number(body?.marchaV), { perfil, ahora }, espec));
+  }
+
+  /**
+   * Exporta a la OT la comparación de los DTC objetivo entre el informe Launch previo y el posterior.
+   * Del cuerpo solo se toman los ids de los informes y los códigos: VIN, fase y DTC salen de los informes guardados.
+   * Sin `objetivo`, se toman los activos e intermitentes del previo. Sin informe posterior, queda «sin verificar».
+   */
+  @Post(':codigo/comparacion-dtc')
+  @RequiereModulo('ordenes')
+  async comparacionDtc(
+    @Param('codigo') codigo: string,
+    @Body() body: { informePreId?: string; informePostId?: string | null; objetivo?: string[]; explicados?: string[] },
+    @PerfilActual() perfil: PerfilId,
+  ) {
+    const codigos = (l: unknown, campo: string) => {
+      if (l === undefined || l === null) return [];
+      if (!Array.isArray(l) || !l.every((c) => typeof c === 'string')) throw new BadRequestException(`${campo} debe ser una lista de códigos.`);
+      return l as string[];
+    };
+    const objetivo = codigos(body?.objetivo, 'objetivo');
+    const explicados = codigos(body?.explicados, 'explicados');
+    const pre = await this.informeParaComparar(body?.informePreId, 'previo');
+    if (!pre) throw new BadRequestException('Falta el informe Launch previo (informePreId).');
+    const post = await this.informeParaComparar(body?.informePostId, 'posterior');
+    return this.aplicar(codigo, perfil, (o, ahora) => registrarComparacionDtc(o, { pre, post, objetivo, explicados }, { perfil, ahora }));
+  }
+
+  private async informeParaComparar(id: unknown, nombre: string): Promise<InformeParaComparar | null> {
+    if (id === undefined || id === null || id === '') return null;
+    const inf = typeof id === 'string' ? await this.informes.porId(id.trim()) : null;
+    if (!inf) throw new NotFoundException(`El informe Launch ${nombre} ${String(id)} no está registrado en el sistema.`);
+    return { id: inf.id, vin: inf.vin, fase: inf.fase, dtcs: inf.dtcs.map((d) => ({ codigo: d.codigo, estado: d.estado })) };
   }
 
   /* ── Utilidades ─────────────────────────────────────── */

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { REGLAS, calcularSalud, type Dtc, type EstadoDtc } from '@mya/core';
+import { REGLAS, evaluarSalud, type Dtc, type EstadoDtc } from '@mya/core';
 
 const vacio = (): Dtc => ({ codigo: '', sistema: REGLAS.jerarquia_sistemas[0], estado: 'activo' });
 
@@ -10,15 +10,15 @@ export default function SaludPage() {
   const [noArranca, setNoArranca] = useState(false);
 
   const validos = dtcs.filter((d) => d.codigo.trim());
-  const r = calcularSalud({ dtcs: validos, noArranca });
+  const r = evaluarSalud({ dtcs: validos, noArranca });
 
   const cambiar = (i: number, cambio: Partial<Dtc>) =>
     setDtcs((prev) => prev.map((d, j) => (j === i ? { ...d, ...cambio } : d)));
 
   return (
     <main className="contenido">
-      <h1>Score de salud</h1>
-      <p className="subtitulo">{REGLAS.salud.modelo} · introduce los DTC exactos del informe Launch</p>
+      <h1>Salud del vehículo</h1>
+      <p className="subtitulo">Seguridad y prioridad de revisión · introduce los DTC exactos del informe Launch</p>
       <div className="barra-verde" />
 
       <div className="rejilla" style={{ gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr)' }}>
@@ -77,19 +77,23 @@ export default function SaludPage() {
         </section>
 
         <aside className="tarjeta" aria-live="polite">
-          <span className="etiqueta">Resultado</span>
-          <div className={`marcador ${r.semaforo}`}>{r.puntuacion}</div>
-          <p style={{ textTransform: 'uppercase', fontWeight: 600 }} className={r.semaforo}>
-            {r.semaforo === 'ambar' ? 'Ámbar' : r.semaforo === 'verde' ? 'Verde' : 'Rojo'}
+          <span className="etiqueta">Avisos de seguridad</span>
+          {r.safetyFlags.length ? (
+            <ul className="lista-mya">
+              {r.safetyFlags.map((f) => (
+                <li key={f}><span className="rojo">{f}</span></li>
+              ))}
+            </ul>
+          ) : (
+            <p>Ningún código activo de frenos, dirección o airbag en lo introducido.</p>
+          )}
+          <span className="etiqueta" style={{ marginTop: '0.8rem' }}>Prioridad de revisión</span>
+          <p style={{ textTransform: 'uppercase', fontWeight: 600 }}>
+            <span className={r.prioridadRevision === 'alta' ? 'rojo' : ''}>{r.prioridadRevision}</span>
           </p>
-          <ul className="lista-mya">
-            <li>Correctivo: −{r.correctivo}</li>
-            {r.topeAplicado && (
-              <li>Tope aplicado: {r.topeAplicado === 'no_arranca' ? 'no arranca (máx. 39)' : 'fallo de seguridad activo (máx. 69)'}</li>
-            )}
-            {r.descartados.length > 0 && <li>No cuentan (máx. 3 por sistema): {r.descartados.join(', ')}</li>}
-            <li>Objetivo tras reparar: {REGLAS.salud.objetivo_tras_reparar}</li>
-          </ul>
+          <span className="etiqueta" style={{ marginTop: '0.8rem' }}>Score de Salud</span>
+          <div className="marcador" style={{ fontSize: '2.2rem' }}>{r.healthScore ?? 'N/D'}</div>
+          {r.motivo && <p className="nota-ambar">{r.motivo}</p>}
         </aside>
       </div>
     </main>

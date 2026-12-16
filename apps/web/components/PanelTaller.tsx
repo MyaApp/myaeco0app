@@ -13,6 +13,7 @@ const TEXTO_TENSION: Record<EstadoTension, string> = {
 };
 
 const S = REGLAS.seguridad_electrica;
+const ESPEC_VACIA = { reposoMin: '', reposoMax: '', marchaMax: '', fuente: '' };
 
 /** Plan de taller con puertas: no deja avanzar una fase sin sus requisitos ni sin las dos medidas de tensión. */
 export function PanelTaller({ vin, fases }: { vin: string; fases: Fase[] }) {
@@ -20,6 +21,7 @@ export function PanelTaller({ vin, fases }: { vin: string; fases: Fase[] }) {
   const [hechas, setHechas] = useState<string[]>([]);
   const [reposo, setReposo] = useState('');
   const [marcha, setMarcha] = useState('');
+  const [espec, setEspec] = useState(ESPEC_VACIA);
   const [cargado, setCargado] = useState(false);
 
   // Progreso guardado en este navegador (provisional hasta tener las órdenes en la API).
@@ -30,6 +32,7 @@ export function PanelTaller({ vin, fases }: { vin: string; fases: Fase[] }) {
         setHechas(g.hechas ?? []);
         setReposo(g.reposo ?? '');
         setMarcha(g.marcha ?? '');
+        setEspec({ ...ESPEC_VACIA, ...(g.espec ?? {}) });
       }
     } catch {
       /* sin almacenamiento disponible */
@@ -40,21 +43,30 @@ export function PanelTaller({ vin, fases }: { vin: string; fases: Fase[] }) {
   useEffect(() => {
     if (!cargado) return;
     try {
-      localStorage.setItem(clave, JSON.stringify({ hechas, reposo, marcha }));
+      localStorage.setItem(clave, JSON.stringify({ hechas, reposo, marcha, espec }));
     } catch {
       /* sin almacenamiento disponible */
     }
-  }, [clave, hechas, reposo, marcha, cargado]);
+  }, [clave, hechas, reposo, marcha, espec, cargado]);
 
   const num = (v: string) => (v.trim() === '' ? undefined : Number(v.replace(',', '.')));
-  const t = comprobarTension(num(reposo), num(marcha));
+  const especOem =
+    espec.fuente.trim() && [espec.reposoMin, espec.reposoMax, espec.marchaMax].every((v) => v.trim())
+      ? { reposoMinV: num(espec.reposoMin)!, reposoMaxV: num(espec.reposoMax)!, marchaMaxV: num(espec.marchaMax)!, fuente: espec.fuente.trim() }
+      : null;
+  const t = comprobarTension(num(reposo), num(marcha), especOem);
+  const orientativa = t.referencia === 'orientativa';
+  // Sin especificación OEM, «correcta» solo es orientativa: nunca en verde.
+  const claseTension = (e: EstadoTension) => (e === 'ok' ? (orientativa ? 'ambar' : 'verde') : e === 'sin_medida' ? 'ambar' : 'rojo');
+  const textoTension = (e: EstadoTension) => `${TEXTO_TENSION[e]}${orientativa && e !== 'sin_medida' ? ' (orientativa)' : ''}`;
+  const coma = (v: number) => String(v).replace('.', ',');
+  const campoEspec = (k: keyof typeof ESPEC_VACIA) => (e: { target: { value: string } }) => setEspec((p) => ({ ...p, [k]: e.target.value }));
 
   const bloqueo = (f: Fase): string | null => {
     const faltan = f.requiere.filter((r) => !hechas.includes(r));
     if (faltan.length) return `Primero termina ${faltan.join(', ')}.`;
-    if (f.requiereTension && !t.apto) {
-      return `Necesitas las dos medidas correctas: reposo ${S.reposo_min_v}–${S.reposo_max_v} V y marcha < ${S.marcha_max_v} V.`;
-    }
+    if (f.requiereTension && t.referencia !== 'oem') return 'Apunta la especificación del fabricante (con fuente) para este vehículo.';
+    if (f.requiereTension && !t.apto) return 'Las dos medidas tienen que cumplir la especificación del fabricante.';
     return null;
   };
 
@@ -88,24 +100,45 @@ export function PanelTaller({ vin, fases }: { vin: string; fases: Fase[] }) {
         <div className="medidas">
           <div>
             <label htmlFor="reposo">Tensión en reposo (V)</label>
-            <input id="reposo" inputMode="decimal" className="mono" placeholder={`${S.reposo_min_v}–${S.reposo_max_v}`} value={reposo} onChange={(e) => setReposo(e.target.value)} />
+            <input id="reposo" inputMode="decimal" className="mono" value={reposo} onChange={(e) => setReposo(e.target.value)} />
           </div>
           <div>
             <label htmlFor="marcha">Tensión en marcha (V)</label>
-            <input id="marcha" inputMode="decimal" className="mono" placeholder={`< ${S.marcha_max_v}`} value={marcha} onChange={(e) => setMarcha(e.target.value)} />
+            <input id="marcha" inputMode="decimal" className="mono" value={marcha} onChange={(e) => setMarcha(e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="esp-rmin">Espec. OEM reposo mín. (V)</label>
+            <input id="esp-rmin" inputMode="decimal" className="mono" value={espec.reposoMin} onChange={campoEspec('reposoMin')} />
+          </div>
+          <div>
+            <label htmlFor="esp-rmax">Espec. OEM reposo máx. (V)</label>
+            <input id="esp-rmax" inputMode="decimal" className="mono" value={espec.reposoMax} onChange={campoEspec('reposoMax')} />
+          </div>
+          <div>
+            <label htmlFor="esp-mmax">Espec. OEM marcha máx. (V)</label>
+            <input id="esp-mmax" inputMode="decimal" className="mono" value={espec.marchaMax} onChange={campoEspec('marchaMax')} />
+          </div>
+          <div>
+            <label htmlFor="esp-fuente">Fuente de la especificación</label>
+            <input id="esp-fuente" placeholder="ISTA, ElsaWin, Autodata…" value={espec.fuente} onChange={campoEspec('fuente')} />
           </div>
           <div aria-live="polite">
             <p style={{ margin: 0 }}>
-              Reposo: <span className={`estado-tension ${t.reposo === 'ok' ? 'verde' : t.reposo === 'sin_medida' ? 'ambar' : 'rojo'}`}>{TEXTO_TENSION[t.reposo]}</span>
+              Reposo: <span className={`estado-tension ${claseTension(t.reposo)}`}>{textoTension(t.reposo)}</span>
             </p>
             <p style={{ margin: 0 }}>
-              Marcha: <span className={`estado-tension ${t.marcha === 'ok' ? 'verde' : t.marcha === 'sin_medida' ? 'ambar' : 'rojo'}`}>{TEXTO_TENSION[t.marcha]}</span>
+              Marcha: <span className={`estado-tension ${claseTension(t.marcha)}`}>{textoTension(t.marcha)}</span>
             </p>
           </div>
         </div>
+        {t.referencia === 'orientativa' && (
+          <p className="nota-ambar" style={{ marginBottom: 0 }}>
+            Sin especificación del fabricante: los estados se calculan con valores orientativos ({coma(S.reposo_min_v)}–{coma(S.reposo_max_v)} V reposo, &lt; {coma(S.marcha_max_v)} V marcha), no con límites del vehículo.
+          </p>
+        )}
         {!t.apto && (
           <p className="nota-ambar" style={{ marginBottom: 0 }}>
-            Sin estas dos medidas correctas no se programa, no se codifica la DDE y no se resetea el FRM.
+            Sin las dos medidas conformes a la especificación del fabricante no se programa, no se codifica la DDE y no se resetea el FRM.
           </p>
         )}
       </section>

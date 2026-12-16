@@ -15,7 +15,7 @@ db/seed         Semillas SQL generadas desde datos/casos (node db/seed/generar.m
 datos/casos     Expedientes reales en JSON (fuente: informes Launch y técnicos)
 ```
 
-Las reglas de negocio viven **solo** en `packages/core/src/mya-rules.ts`. La API y la web las importan; no se copian números a mano.
+Las reglas de negocio viven **solo** en `packages/core/src/mya-rules.ts`. Los agentes siguen los [prompts maestros v2.1](docs/agentes/MYA-4-prompts-maestros-v2.1.md). La API y la web las importan; no se copian números a mano.
 
 ## Arrancar en local
 
@@ -42,13 +42,14 @@ con `docker compose --profile completo up -d --build` y cómo publicarla en Rend
 | Pieza | Estado |
 |---|---|
 | 6 perfiles (CEO, Jefe de taller, Prácticas, Cliente, Flotas, Gestoría) con permisos por módulo | ✅ |
-| Score de Salud MYA-HS v1 con semáforo y topes (no arranca ≤ 39, seguridad activa ≤ 69) | ✅ API + web |
-| Presupuesto 45 €/h, piezas coste + 30 %, IVA 21 %, redondeo half-up exacto | ✅ API + web |
+| Salud del vehículo (v2.1): avisos de seguridad y prioridad de revisión; Score de Salud **N/D** hasta que dirección apruebe MYA-HS v1 en `mya-rules.ts` (`salud.formula`) | ✅ API + web |
+| Presupuesto 45 €/h, piezas coste + 30 %, IVA 21 %, redondeo half-up exacto · `tarifas_config` core-1.4 **aprobada** (efecto 16/12/2026); sin configuración aprobada sería estimación no vinculante; la OT no pasa a «aprobada» sin presupuesto vinculante · validez 12 días hábiles | ✅ API + web |
 | Tarifas 55 / 70 €/h marcadas en rojo · Eco prohibida en frenos, dirección, airbag, inmovilizador | ✅ |
 | Piezas sin precio real → «a consultar» y total provisional | ✅ |
 | Registro VIN con validación | ✅ API |
 | «Verificado» solo con Launch antes y después (mismo VIN) + 6 fotos | ✅ API |
-| Comprobación de tensión (12,5–13,5 V reposo, < 14,8 V marcha, > 18 V sobretensión) | ✅ Core |
+| Puerta de tensión contra la **especificación del fabricante** (con fuente); 12,5–13,5 V / 14,8 V solo orientan | ✅ Core + web |
+| Gobierno v2.1: sobre entre agentes `mya-agent-envelope/1.0`, estados comunes, consentimientos por finalidad, DTC objetivo antes/después | ✅ Core |
 | Ficha técnica del vehículo: causa raíz en cascada, plan por fases con puertas, medidas de tensión, DTC por sistema, presupuesto y pendientes (primer caso: BMW E90 3833 DXH) | ✅ web |
 | Pantalla del técnico (guía de Salva): Mi cola, ruta por sistemas (causa raíz primero; si no arranca, inmovilizador/encendido/batería/combustible), medidas EN RANGO / FUERA, OK / FALLA, notas, fuente de cada valor, Plan MYA con puertas, atajos J/K, 1/2/3, V | ✅ web |
 | Launch X-431 → Drive → plantilla: revisión de Drive cada 5 min, «Buscar ahora», «Importar Launch» a mano, SHA-256 del original, VIN sin confirmar → no se une al vehículo | ✅ API + web |
@@ -67,9 +68,10 @@ con `docker compose --profile completo up -d --build` y cómo publicarla en Rend
 | GET | `/api/vehiculos`, `/api/vehiculos/:vin` | vehiculos |
 | POST | `/api/vehiculos` | registro_vin |
 | POST | `/api/vehiculos/:vin/verificacion` | cerrar_reparacion |
-| GET | `/api/launch/estado`, `/api/launch/informes`, `/api/launch/informes/:id` | plantilla |
+| GET | `/api/launch/estado`, `/api/launch/informes[?vin=]`, `/api/launch/informes/:id` | plantilla |
 | POST | `/api/launch/buscar` (Buscar ahora) · `/api/launch/importar` (cuerpo `application/pdf`) | plantilla |
 | GET · POST | `/api/asistente/estado` · `/api/asistente/preguntar` | asistente |
+| POST | `/api/ordenes/:codigo/comparacion-dtc` (DTC objetivo antes/después; sin PASS no se cierra) | ordenes |
 
 ## Launch → Drive
 

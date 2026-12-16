@@ -1,4 +1,4 @@
-import { BadRequestException, Controller, Get, Headers, NotFoundException, Param, Post, Req } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Headers, NotFoundException, Param, Post, Query, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { RequiereModulo } from '../comun/perfil.guard.js';
 import { InformesRepositorio } from './informes.repositorio.js';
@@ -29,8 +29,9 @@ export class LaunchController {
   /** Informes importados más recientes, para la cola y el aviso de «nuevo informe». */
   @Get('informes')
   @RequiereModulo('plantilla')
-  recientes() {
-    return this.repo.recientes();
+  recientes(@Query('vin') vin?: string) {
+    const v = vin?.trim().toUpperCase();
+    return this.repo.recientes(v ? 50 : 20, v || undefined);
   }
 
   @Get('informes/:id')

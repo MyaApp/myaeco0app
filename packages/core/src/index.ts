@@ -11,3 +11,4 @@ export * from './launch.js';
 export * from './asistente.js';
 export * from './sesion.js';
 export * from './ordenes.js';
+export * from './gobierno.js';

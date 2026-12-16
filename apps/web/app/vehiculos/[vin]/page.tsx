@@ -4,7 +4,7 @@ import {
   REGLAS,
   aCentimos,
   comprobarVerificacion,
-  evaluarSaludExpediente,
+  evaluarSalud,
   formatearEuros,
   multiplicar,
 } from '@mya/core';
@@ -35,7 +35,7 @@ export default async function FichaVehiculo({ params }: { params: Promise<{ vin:
   if (!c) notFound();
   const v = c.vehiculo;
 
-  const salud = evaluarSaludExpediente({ dtcs: c.dtcs });
+  const salud = evaluarSalud({ dtcs: c.dtcs });
   const verif = comprobarVerificacion({ vin: v.vin, fotos: c.fotos, informeLaunchPre: c.informePre, informeLaunchPost: c.informePost });
   const cuenta = (e: string) => c.dtcs.filter((d) => d.estado === e).length;
 
@@ -68,16 +68,13 @@ export default async function FichaVehiculo({ params }: { params: Promise<{ vin:
       {/* Estado de un vistazo */}
       <div className="rejilla">
         <div className="tarjeta">
-          <span className="etiqueta">Salud {REGLAS.salud.modelo}</span>
-          {salud.calculable ? (
-            <div className={`marcador ${salud.resultado.semaforo}`}>{salud.resultado.puntuacion}</div>
-          ) : (
-            <>
-              <div className="marcador ambar" style={{ fontSize: '2.2rem' }}>PENDIENTE</div>
-              <p>{salud.motivo}</p>
-            </>
+          <span className="etiqueta">Salud · prioridad {salud.prioridadRevision}</span>
+          <div className="marcador ambar" style={{ fontSize: '2.2rem' }}>{salud.healthScore ?? 'N/D'}</div>
+          {salud.motivo && <p>{salud.motivo}</p>}
+          {salud.safetyFlags.length > 0 && (
+            <ul className="lista-mya">{salud.safetyFlags.map((f) => <li key={f}><span className="rojo">{f}</span></li>)}</ul>
           )}
-          <p className="nota-ambar">Informe: {c.saludDocumentada.valor}/100 (método anterior). Objetivo tras reparar: {REGLAS.salud.objetivo_tras_reparar}.</p>
+          <p className="nota-ambar">Valor de origen del informe: {c.saludDocumentada.valor}/100 (método anterior, no validado).</p>
         </div>
         <div className="tarjeta">
           <span className="etiqueta">{c.dtcs.length} DTC</span>
@@ -143,7 +140,7 @@ export default async function FichaVehiculo({ params }: { params: Promise<{ vin:
       {/* Presupuesto */}
       <section className="seccion">
         <h2>Presupuesto</h2>
-        <p className="subtitulo">{c.presupuesto.fuente}</p>
+        <p className="subtitulo">{c.presupuesto.fuente} · estimación documentada del expediente, no vinculante</p>
         <div className="tarjeta">
           <table className="tabla">
             <thead><tr><th>Tarea</th><th>Trabajo</th><th className="num">Horas</th><th className="num">Importe</th></tr></thead>

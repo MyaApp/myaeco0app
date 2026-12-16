@@ -1,15 +1,18 @@
 import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
-import { calcularSalud, type EntradaSalud } from '@mya/core';
+import { evaluarSalud, type DtcExpediente } from '@mya/core';
 import { RequiereModulo } from '../comun/perfil.guard.js';
 
-const ESTADOS = new Set(['activo', 'intermitente', 'historico']);
+const ESTADOS = new Set(['activo', 'intermitente', 'historico', 'sin_estado']);
 
 @Controller('salud')
 export class SaludController {
-  /** Calcula el Score de Salud MYA-HS v1 a partir de los DTC de un informe. */
+  /**
+   * Salud del vehículo (v2.1): avisos de seguridad y prioridad de revisión siempre;
+   * Score de Salud solo si la fórmula está aprobada en mya-rules (si no, healthScore = null).
+   */
   @Post()
   @RequiereModulo('diagnosis')
-  calcular(@Body() body: EntradaSalud) {
+  calcular(@Body() body: { dtcs: DtcExpediente[]; noArranca?: boolean }) {
     if (!body || !Array.isArray(body.dtcs)) {
       throw new BadRequestException('Envía { dtcs: [{ codigo, sistema, estado }] }');
     }
@@ -18,6 +21,6 @@ export class SaludController {
         throw new BadRequestException(`DTC no válido: ${JSON.stringify(d)}`);
       }
     }
-    return calcularSalud(body);
+    return evaluarSalud({ dtcs: body.dtcs, noArranca: !!body.noArranca });
   }
 }

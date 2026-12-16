@@ -5,12 +5,12 @@ export const MODULOS: Record<Modulo, { titulo: string; descripcion: string; ruta
   vehiculos: { titulo: 'Vehículos', descripcion: 'Expedientes con diagnosis, plan de taller y componentes a comprobar.', ruta: '/vehiculos' },
   plantilla: {
     titulo: 'Mi cola · plantilla',
-    descripcion: 'Coches asignados, ruta por sistemas, medidas EN RANGO / FUERA y Plan MYA.',
+    descripcion: 'Coches asignados, ruta por sistemas, medidas EN RANGO / FUERA frente a la especificación y Plan MYA.',
     ruta: '/tecnico',
   },
   diagnosis: {
     titulo: 'Diagnosis y salud',
-    descripcion: 'DTC del informe Launch → Score de Salud MYA-HS v1 con semáforo.',
+    descripcion: 'DTC del informe Launch → avisos de seguridad y prioridad de revisión (Score de Salud N/D hasta validar la fórmula).',
     ruta: '/herramientas/salud',
   },
   ordenes: { titulo: 'Órdenes de trabajo', descripcion: 'Estado, tareas del plan de taller, puertas y cierre de cada OT.', ruta: '/ordenes' },

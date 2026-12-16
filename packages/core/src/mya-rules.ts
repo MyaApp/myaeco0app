@@ -2,6 +2,7 @@
  * Reglas MYA Core 1.4 · canon MYA v5 (02/12/2026).
  * Única fuente de verdad de tarifas, salud, verificación y seguridad eléctrica.
  * Si un documento dice otra cosa, manda este archivo (y hay que avisar de la diferencia).
+ * Gobierno aplicado: Prompts maestros MYA v2.1 (16/12/2026), ver docs/agentes/.
  */
 export const REGLAS = {
   "version": "MYA Core 1.4 · canon v5 (02/12/2026)",
@@ -18,6 +19,24 @@ export const REGLAS = {
       70
     ],
     "nota": "45 €/h sin IVA según el cartel legal del taller (RD 1457/1986). 55 €/h documentada pero no aplicable hasta que figure en el cartel."
+  },
+  /**
+   * pricingConfig (v2.1): las cifras de arriba solo dan un presupuesto vinculante cuando
+   * esta configuración está aprobada (estado «aprobada», con fecha de efecto y quién la aprueba).
+   * Mientras tanto todo presupuesto sale como estimación orientativa y la OT no se aprueba.
+   */
+  "tarifas_config": {
+    "version": "core-1.4",
+    "estado": "aprobada" as "pendiente_aprobacion" | "aprobada",
+    "fecha_efecto": "2026-12-16" as string | null,
+    "aprobada_por": "Dirección (CEO)" as string | null,
+    "fuente": "Cartel legal del taller (45 €/h) · margen de piezas e IVA de MYA Core 1.4",
+    "redondeo": "ROUND_HALF_UP al céntimo por línea"
+  },
+  /** RD 1457/1986, art. 14: validez mínima del presupuesto escrito y plazo para avisar de averías ocultas. */
+  "presupuesto_legal": {
+    "validez_minima_dias_habiles": 12,
+    "aviso_averia_oculta_max_horas": 48
   },
   "gamas": {
     "eco": {
@@ -45,6 +64,15 @@ export const REGLAS = {
   ],
   "salud": {
     "modelo": "MYA-HS v1",
+    /**
+     * v2.1: la fórmula no está validada frente a expedientes reales. Hasta que dirección la apruebe
+     * y la versione, el Score de Salud es null («formula_not_validated») y no se muestran bandas.
+     */
+    "formula": {
+      "estado": "no_validada" as "no_validada" | "aprobada",
+      "aprobada_por": null as string | null,
+      "fecha_aprobacion": null as string | null
+    },
     "base": 100,
     "minimo": 5,
     "pesos": {
@@ -100,7 +128,13 @@ export const REGLAS = {
     "requiere_informe_launch_pre": true,
     "requiere_informe_launch_post": true
   },
+  /**
+   * Valores de referencia ORIENTATIVOS (v2.1): no son límites universales. La puerta de tensión
+   * compara con la especificación del fabricante para ese vehículo (tecnología, temperatura, estrategia de carga).
+   * Sin especificación registrada, la tarea que programa o codifica queda bloqueada.
+   */
   "seguridad_electrica": {
+    "referencia": "orientativa",
     "reposo_min_v": 12.5,
     "reposo_max_v": 13.5,
     "marcha_max_v": 14.8,
@@ -131,6 +165,30 @@ export const REGLAS = {
     "aprobar_con_total_provisional": false,
     /** Las tareas solo se empiezan con la orden en curso (el cliente ya aprobó). */
     "tareas_solo_en_curso": true
+  },
+  /** Bloque de gobierno compartido · Prompts maestros MYA v2.1. */
+  "gobierno": {
+    "version_sobre": "mya-agent-envelope/1.0",
+    "estados_expediente": ["draft", "pending", "validated", "approved", "in_progress", "verified", "closed"],
+    "estados_excepcion": ["blocked", "rejected", "needs_review", "partial"],
+    "certeza": ["confirmed", "measured", "reported", "inferred", "pending", "blocked"],
+    /** Finalidades que se consienten por separado; ninguna implica otra. */
+    "consentimientos": ["alta_vehiculo", "compartir_con_taller", "recordatorios", "marketing"],
+    /** Campos que puede llevar cada traspaso. Todo lo demás se queda fuera del sobre. */
+    "traspasos": {
+      "b2c>tech": {
+        "consentimiento": "compartir_con_taller",
+        "campos": ["identidad", "sintomas", "evidencias", "kilometraje", "safetyFlags"]
+      },
+      "tech>manager": {
+        "consentimiento": null,
+        "campos": ["identidad", "lecturas", "pruebas", "hipotesis", "causasConfirmadas", "mediciones", "alcanceTecnico"]
+      },
+      "manager>office": {
+        "consentimiento": null,
+        "campos": ["estadoComercial", "importeAceptadoCent", "proximaFechaConfirmada", "permisosComunicacion"]
+      }
+    }
   }
 } as const;
 
