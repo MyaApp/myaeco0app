@@ -45,4 +45,12 @@ describe('códigos de activación del OBD MYA', () => {
     expect(puede('cliente', 'codigos_obd')).toBe(false);
     expect(puede('gestoria', 'codigos_obd')).toBe(false);
   });
+
+  it('las lecturas del OBD las ve el taller, no la gestoría ni las flotas', () => {
+    expect(puede('ceo', 'lecturas_obd')).toBe(true);
+    expect(puede('jefe', 'lecturas_obd')).toBe(true);
+    expect(puede('practicas', 'lecturas_obd')).toBe(true);
+    expect(puede('gestoria', 'lecturas_obd')).toBe(false);
+    expect(puede('flotas', 'lecturas_obd')).toBe(false);
+  });
 });

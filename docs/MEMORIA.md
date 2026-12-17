@@ -249,6 +249,7 @@ Todas están en `mya-rules.ts`.
 | `/herramientas/salud` | Evaluación de salud |
 | `/sin-conexion` | Página para cuando no hay conexión (PWA) |
 | `/activar?c=MYA-XXXX-XXXX` | Página pública del QR de la caja del OBD: abre la MyaApp con el código puesto o lleva a la tienda (`TIENDA_ANDROID`, `TIENDA_IOS`) |
+| `/taller/lecturas` | Lecturas del OBD que envía la MyaApp: semáforo (rojo primero), motivos, códigos, medidas sin rango inventado; filtro por matrícula |
 | `/taller/codigos` | Panel de códigos OBD: lotes con CSV para imprimir QR, vender, anular y quién ha activado cada caja |
 
 **Ficha técnica del vehículo:**
@@ -298,7 +299,7 @@ Todas están en `mya-rules.ts`.
 
 ## 10. Pendiente
 
-- **Alta con el OBD MYA:** el cliente da la matrícula; el VIN lo confirma el taller y entonces se une a `vehiculos` (no se une por matrícula para que nadie reclame un coche ajeno). La MyaApp móvil ya usa esta API (`EXPO_PUBLIC_API_URL` = URL de mya-api + /api); falta una pantalla web para que el taller vea las lecturas recibidas.
+- **Alta con el OBD MYA:** el cliente da la matrícula; el VIN lo confirma el taller y entonces se une a `vehiculos` (no se une por matrícula para que nadie reclame un coche ajeno). La MyaApp móvil ya usa esta API (`EXPO_PUBLIC_API_URL` = URL de mya-api + /api).
 
 - **Score de Salud:** dirección debe validar la fórmula MYA-HS v1 y confirmar qué sistemas cuentan como «seguridad» y «motor».
 - **Cliente y flotas:**

@@ -34,5 +34,10 @@ export const MODULOS: Record<Modulo, { titulo: string; descripcion: string; ruta
     descripcion: 'Lotes de códigos para las cajas del OBD, venta, anulación y quién lo ha activado.',
     ruta: '/taller/codigos',
   },
+  lecturas_obd: {
+    titulo: 'Lecturas del OBD MYA',
+    descripcion: 'Lo que envían los clientes y el taller desde la MyaApp: semáforo, códigos de avería y medidas.',
+    ruta: '/taller/lecturas',
+  },
   asistente: { titulo: 'MYAasistente', descripcion: 'Pregunta por voz o texto en cualquier momento.' },
 };

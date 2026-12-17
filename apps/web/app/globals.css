@@ -335,3 +335,16 @@ kbd { font-family: var(--f-mono); font-size: 0.78em; border: 1px solid var(--mya
 .estado-codigo.vendido { color: var(--mya-ambar); border-color: var(--mya-ambar); }
 .estado-codigo.activado { color: var(--mya-verde); border-color: var(--mya-verde); }
 .estado-codigo.anulado { color: var(--mya-rojo); border-color: var(--mya-rojo); }
+/* ── Lecturas del OBD MYA (/taller/lecturas) ── */
+.lecturas { display: grid; gap: 0.7rem; }
+.lectura { border-left: 4px solid var(--mya-linea-2); }
+.lectura.nivel-rojo { border-left-color: var(--mya-rojo); }
+.lectura.nivel-ambar { border-left-color: var(--mya-ambar); }
+.lectura.nivel-verde { border-left-color: var(--mya-verde); }
+.lectura[open] .lectura-resumen { margin-bottom: 0.6rem; }
+.lectura-resumen { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; min-height: 44px; }
+.lectura-resumen::-webkit-details-marker { display: none; }
+.semaforo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--mya-linea-2); color: var(--mya-apagado); white-space: nowrap; }
+.semaforo.nivel-rojo { color: var(--mya-rojo); border-color: var(--mya-rojo); }
+.semaforo.nivel-ambar { color: var(--mya-ambar); border-color: var(--mya-ambar); }
+.semaforo.nivel-verde { color: var(--mya-verde); border-color: var(--mya-verde); }
