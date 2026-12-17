@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SESION_SEGUNDOS, firmarSesion, verificarSesion } from './sesion.js';
+import { SESION_APP_SEGUNDOS, SESION_SEGUNDOS, firmarSesion, verificarSesion } from './sesion.js';
 
 const SECRETO = 'x'.repeat(40);
 const AHORA = 1_800_000_000;
@@ -14,6 +14,13 @@ describe('sesión firmada', () => {
   it('rechaza un token caducado', async () => {
     const t = await firmarSesion({ sub: '1', perfil: 'jefe', nombre: 'Jefe' }, SECRETO, AHORA);
     expect(await verificarSesion(t, SECRETO, AHORA + SESION_SEGUNDOS)).toBeNull();
+  });
+
+  it('la sesión de la MyaApp dura 30 días y la de la web 12 horas', async () => {
+    expect(SESION_APP_SEGUNDOS).toBe(30 * 24 * 60 * 60);
+    const t = await firmarSesion({ sub: '1', perfil: 'cliente', nombre: 'Ana' }, SECRETO, AHORA, SESION_APP_SEGUNDOS);
+    expect(await verificarSesion(t, SECRETO, AHORA + 29 * 24 * 3600)).toMatchObject({ sub: '1' });
+    expect(await verificarSesion(t, SECRETO, AHORA + SESION_APP_SEGUNDOS)).toBeNull();
   });
 
   it('rechaza otro secreto y un perfil cambiado a mano', async () => {

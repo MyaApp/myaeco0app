@@ -14,8 +14,14 @@ export interface CargaSesion {
   exp: number;
 }
 
-/** Duración de una sesión: 12 horas (una jornada de taller). */
+/** Duración de una sesión en la web: 12 horas (una jornada de taller). */
 export const SESION_SEGUNDOS = 12 * 60 * 60;
+/**
+ * Duración de una sesión en la MyaApp móvil: 30 días (decisión de Dirección, 17/12/2026),
+ * para que el cliente no tenga que volver a entrar cada día. La API sigue comprobando en cada
+ * llamada que el usuario existe y está activo, así que desactivarlo corta también estas sesiones.
+ */
+export const SESION_APP_SEGUNDOS = 30 * 24 * 60 * 60;
 export const COOKIE_SESION = 'mya_sesion';
 
 const codificador = new TextEncoder();
@@ -44,8 +50,9 @@ export async function firmarSesion(
   datos: Omit<CargaSesion, 'exp'>,
   secreto: string,
   ahora = Math.floor(Date.now() / 1000),
+  segundos: number = SESION_SEGUNDOS,
 ): Promise<string> {
-  const carga: CargaSesion = { ...datos, exp: ahora + SESION_SEGUNDOS };
+  const carga: CargaSesion = { ...datos, exp: ahora + segundos };
   const cuerpo = aBase64Url(codificador.encode(JSON.stringify(carga)));
   const firma = new Uint8Array(await crypto.subtle.sign('HMAC', await clave(secreto), codificador.encode(cuerpo)));
   return `${cuerpo}.${aBase64Url(firma)}`;

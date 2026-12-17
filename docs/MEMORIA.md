@@ -53,7 +53,7 @@ render.yaml     Blueprint de Render (API, web, base de datos, disco para PDF)
   - Sin `DATABASE_URL`, arranca y guarda los datos en memoria.
   - Con base de datos, usa PostgreSQL.
   - Antes de cada despliegue, `node apps/api/dist/aplicar-esquema.js` aplica `db/init`.
-- **Web:** habla con la API a través de `NEXT_PUBLIC_API_URL`. La sesión es una cookie firmada con `SESION_SECRETO`, que la API y la web comparten.
+- **Web:** habla con la API a través de `NEXT_PUBLIC_API_URL`. La sesión es una cookie firmada con `SESION_SECRETO`, que la API y la web comparten. Dura 12 horas en la web y 30 días en la MyaApp (la app envía `app: true` al entrar y el alta siempre da la de app; desde el 17-12-2026). Los tokens no se revocan uno a uno: desactivar al usuario corta todas sus sesiones, porque la API comprueba en cada llamada que sigue activo.
 
 **Comandos:**
 
@@ -62,7 +62,7 @@ npm install
 npm run build -w @mya/core
 npm run dev:api        # http://localhost:4000/api
 npm run dev:web        # http://localhost:3000
-npm test               # tests de @mya/core (88 a 17-12-2026)
+npm test               # tests de @mya/core (90 a 17-12-2026)
 npm run build          # core + api + web
 ```
 

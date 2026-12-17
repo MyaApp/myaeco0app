@@ -8,8 +8,8 @@ export class SesionController {
 
   @Post('entrar')
   @HttpCode(200)
-  entrar(@Body() body: { email?: string; clave?: string }, @Req() req: Request) {
-    return this.sesion.entrar(body?.email ?? '', body?.clave ?? '', req.ip ?? '');
+  entrar(@Body() body: { email?: string; clave?: string; app?: unknown }, @Req() req: Request) {
+    return this.sesion.entrar(body?.email ?? '', body?.clave ?? '', req.ip ?? '', body?.app === true);
   }
 
   @Get('yo')

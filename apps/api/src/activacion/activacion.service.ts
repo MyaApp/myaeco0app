@@ -104,7 +104,8 @@ export class ActivacionService {
         : new ConflictException('Ya hay una cuenta con ese correo. Entra con ella y pulsa «Añadir OBD».');
     }
     this.fallos.delete(ip);
-    return { ...(await this.sesion.entrar(email, clave, ip)), matricula };
+    // El alta solo se hace desde la MyaApp: sesión de app (30 días).
+    return { ...(await this.sesion.entrar(email, clave, ip, true)), matricula };
   }
 
   /** Cliente con cuenta que activa otra caja o la pone en otro coche. */

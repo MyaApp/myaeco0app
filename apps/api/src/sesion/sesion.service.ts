@@ -1,5 +1,5 @@
 import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
-import { firmarSesion, verificarSesion, type CargaSesion } from '@mya/core';
+import { SESION_APP_SEGUNDOS, SESION_SEGUNDOS, firmarSesion, verificarSesion, type CargaSesion } from '@mya/core';
 import { randomBytes } from 'node:crypto';
 import { comprobarClave } from './claves.js';
 import { UsuariosRepositorio } from './usuarios.repositorio.js';
@@ -30,7 +30,8 @@ export class SesionService {
     if (this.permitirCabecera) this.logger.warn('PERMITIR_PERFIL_CABECERA=true: solo para desarrollo, nunca en Internet.');
   }
 
-  async entrar(email: string, clave: string, ip: string) {
+  /** `app`: la MyaApp móvil pide sesión de 30 días; la web, la de una jornada (12 h). */
+  async entrar(email: string, clave: string, ip: string, app = false) {
     const claveFallos = `${String(email).trim().toLowerCase()}|${ip}`;
     const f = this.fallos.get(claveFallos);
     if (f && Date.now() - f.desde < VENTANA_MS && f.n >= INTENTOS_MAX) {
@@ -44,7 +45,12 @@ export class SesionService {
       throw new UnauthorizedException('Correo o contraseña incorrectos.');
     }
     this.fallos.delete(claveFallos);
-    const token = await firmarSesion({ sub: u.id, perfil: u.perfil, nombre: u.nombre }, this.secreto);
+    const token = await firmarSesion(
+      { sub: u.id, perfil: u.perfil, nombre: u.nombre },
+      this.secreto,
+      undefined,
+      app ? SESION_APP_SEGUNDOS : SESION_SEGUNDOS,
+    );
     // El id lo usa la MyaApp para guardar las lecturas pendientes de cada cuenta por separado.
     return { token, usuario: { id: u.id, nombre: u.nombre, perfil: u.perfil } };
   }
