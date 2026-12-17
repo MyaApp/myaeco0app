@@ -189,6 +189,23 @@ export const REGLAS = {
         "campos": ["estadoComercial", "importeAceptadoCent", "proximaFechaConfirmada", "permisosComunicacion"]
       }
     }
+  },
+  /**
+   * Alta de clientes con el OBD-II MYA (17/12/2026). Cada caja lleva un código MYA-XXXX-XXXX
+   * y su QR; la base de datos solo guarda su SHA-256 y los 4 últimos caracteres.
+   * El alfabeto no tiene 0, O, 1, I, L ni U para que no se confundan al teclearlo.
+   */
+  "activacion": {
+    "prefijo": "MYA",
+    "alfabeto": "23456789ABCDEFGHJKMNPQRSTVWXYZ",
+    "longitud": 8,
+    "lote_maximo": 500,
+    "estados": ["libre", "vendido", "activado", "anulado"],
+    /** Solo estos estados se pueden activar; un código activado o anulado ya no sirve. */
+    "activables": ["libre", "vendido"],
+    /** Intentos fallidos con códigos por IP antes de esperar (las cuentas nuevas no tienen otro freno). */
+    "intentos_max": 10,
+    "ventana_minutos": 15
   }
 } as const;
 

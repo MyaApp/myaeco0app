@@ -6,7 +6,8 @@ import { COOKIE_SESION, PERFILES, verificarSesion } from '@mya/core';
  * La firma se comprueba con el mismo SESION_SECRETO que la API. La API vuelve a comprobar el usuario
  * en cada llamada, así que esto protege las páginas; los datos los protege la API.
  */
-const PUBLICAS = new Set(['/entrar', '/sin-conexion']);
+// /activar es la página del QR de la caja del OBD MYA: la abre el cliente antes de tener cuenta.
+const PUBLICAS = new Set(['/entrar', '/sin-conexion', '/activar']);
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

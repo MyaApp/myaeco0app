@@ -63,3 +63,7 @@ services:
       - fromGroup: mya-sesion
       - key: NEXT_PUBLIC_API_URL
         sync: false # URL pública de mya-api + /api, p. ej. https://mya-api.onrender.com/api
+      - key: TIENDA_ANDROID
+        sync: false # opcional: enlace de la MyaApp en Google Play para la página del QR (/activar); vacío = ficha del paquete
+      - key: TIENDA_IOS
+        sync: false # opcional: enlace del App Store; vacío = «llegará pronto»

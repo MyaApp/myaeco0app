@@ -62,7 +62,7 @@ npm install
 npm run build -w @mya/core
 npm run dev:api        # http://localhost:4000/api
 npm run dev:web        # http://localhost:3000
-npm test               # tests de @mya/core (82 a 16-12-2026)
+npm test               # tests de @mya/core (88 a 17-12-2026)
 npm run build          # core + api + web
 ```
 
@@ -214,10 +214,14 @@ Todas están en `mya-rules.ts`.
 | POST | `/ordenes/:codigo/presupuesto`, `/estado`, `/cerrar`, `/tension`, `/comparacion-dtc` | según la transición |
 | PATCH | `/ordenes/:codigo/tareas/:id` | ordenes |
 | GET · POST | `/asistente/estado` · `/asistente/preguntar` | asistente |
+| POST | `/alta` (cliente nuevo con el código de su caja del OBD MYA) | público, con freno de intentos |
+| POST | `/codigos/activar` (cliente con cuenta añade otro OBD) | mis_vehiculos |
+| GET · POST | `/codigos` · `/codigos/lote`, `/codigos/vender`, `/codigos/anular` | codigos_obd (CEO y jefe) |
 
 **Base de datos (PostgreSQL 16):**
 
-- Tablas: `vehiculos`, `informes_launch`, `dtcs`, `ordenes_trabajo` (con la columna JSONB `comparacion_dtc`), `presupuestos`, `fotos`, `usuarios`.
+- Tablas: `vehiculos`, `informes_launch`, `dtcs`, `ordenes_trabajo` (con la columna JSONB `comparacion_dtc`), `presupuestos`, `fotos`, `usuarios` (con `telefono` y `privacidad_aceptada_en`) y `codigos_obd`.
+- `codigos_obd` guarda solo el SHA-256 y los 4 últimos caracteres de cada código MYA-XXXX-XXXX: el código completo solo se ve al generar el lote. Estados: libre → vendido → activado, o anulado.
 - Los PDF originales del Launch se guardan en disco (`/datos/launch`) con su SHA-256 y no se suben al repositorio.
 
 **Flujo Launch → Drive:**
@@ -243,6 +247,8 @@ Todas están en `mya-rules.ts`.
 | `/herramientas/presupuesto` | Calculadora de presupuesto |
 | `/herramientas/salud` | Evaluación de salud |
 | `/sin-conexion` | Página para cuando no hay conexión (PWA) |
+| `/activar?c=MYA-XXXX-XXXX` | Página pública del QR de la caja del OBD: abre la MyaApp con el código puesto o lleva a la tienda (`TIENDA_ANDROID`, `TIENDA_IOS`) |
+| `/taller/codigos` | Panel de códigos OBD: lotes con CSV para imprimir QR, vender, anular y quién ha activado cada caja |
 
 **Ficha técnica del vehículo:**
 
@@ -290,6 +296,8 @@ Todas están en `mya-rules.ts`.
 ---
 
 ## 10. Pendiente
+
+- **Alta con el OBD MYA:** el cliente da la matrícula; el VIN lo confirma el taller y entonces se une a `vehiculos` (no se une por matrícula para que nadie reclame un coche ajeno). La MyaApp móvil aún apunta a su propio servidor y hay que pasarla a esta API.
 
 - **Score de Salud:** dirección debe validar la fórmula MYA-HS v1 y confirmar qué sistemas cuentan como «seguridad» y «motor».
 - **Cliente y flotas:**

@@ -12,3 +12,4 @@ export * from './asistente.js';
 export * from './sesion.js';
 export * from './ordenes.js';
 export * from './gobierno.js';
+export * from './activacion.js';

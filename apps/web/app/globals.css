@@ -317,3 +317,21 @@ kbd { font-family: var(--f-mono); font-size: 0.78em; border: 1px solid var(--mya
   .hallazgos li { grid-template-columns: 1fr; gap: 0.2rem; }
 }
 .ot-botones .btn-check { flex: 0 0 auto; padding: 0 1.2rem; }
+
+/* ── Alta con el OBD-II MYA: página del QR (/activar) y panel de códigos (/taller/codigos) ── */
+.activar { max-width: 640px; }
+.codigo-caja { font-family: var(--f-mono); font-size: clamp(1.4rem, 6vw, 2rem); font-weight: 600; color: var(--mya-lima); letter-spacing: 0.06em; margin: 0.2rem 0 0.4rem; }
+.activar-pasos { margin: 1.4rem 0; line-height: 1.6; }
+.activar-botones { display: grid; gap: 0.6rem; }
+.activar-botones .boton, .boton-enlace { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.boton-enlace { color: var(--mya-texto-2); padding: 0 1rem; }
+.activar-pie { margin-top: 1.6rem; }
+.codigos-resumen { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 1rem; }
+.codigos-resumen .total { margin: 0.3rem 0 0; font-size: 1.8rem; }
+.codigos-paneles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.codigos-paneles h3 { margin-top: 0; }
+.estado-codigo { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--mya-linea-2); color: var(--mya-apagado); white-space: nowrap; }
+.estado-codigo.libre { color: var(--mya-azul); border-color: var(--mya-azul); }
+.estado-codigo.vendido { color: var(--mya-ambar); border-color: var(--mya-ambar); }
+.estado-codigo.activado { color: var(--mya-verde); border-color: var(--mya-verde); }
+.estado-codigo.anulado { color: var(--mya-rojo); border-color: var(--mya-rojo); }

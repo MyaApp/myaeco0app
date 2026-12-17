@@ -29,5 +29,10 @@ export const MODULOS: Record<Modulo, { titulo: string; descripcion: string; ruta
   compliance: { titulo: 'Compliance', descripcion: 'Plazos legales, subvenciones y DEHú.' },
   mis_vehiculos: { titulo: 'Mis vehículos', descripcion: 'Salud, presupuestos y avisos de mantenimiento.' },
   flota: { titulo: 'Mi flota', descripcion: 'Estado de los vehículos de tu organización.' },
+  codigos_obd: {
+    titulo: 'Códigos OBD MYA',
+    descripcion: 'Lotes de códigos para las cajas del OBD, venta, anulación y quién lo ha activado.',
+    ruta: '/taller/codigos',
+  },
   asistente: { titulo: 'MYAasistente', descripcion: 'Pregunta por voz o texto en cualquier momento.' },
 };

@@ -20,6 +20,7 @@ export type Modulo =
   | 'compliance'
   | 'mis_vehiculos'
   | 'flota'
+  | 'codigos_obd'
   | 'asistente';
 
 export interface Perfil {
@@ -40,7 +41,7 @@ export const PERFILES: Record<PerfilId, Perfil> = {
     descripcion: 'Visión completa: taller, finanzas, sociedad y MEHA.',
     modulos: [
       'plantilla', 'vehiculos', 'diagnosis', 'ordenes', 'presupuestos', 'cerrar_reparacion', 'informe_80',
-      'documentos', 'registro_vin', 'finanzas', 'cap_table', 'meha', 'compliance', 'asistente',
+      'documentos', 'registro_vin', 'finanzas', 'cap_table', 'meha', 'compliance', 'codigos_obd', 'asistente',
     ],
     alcanceVehiculos: 'todos',
   },
@@ -51,7 +52,7 @@ export const PERFILES: Record<PerfilId, Perfil> = {
     descripcion: 'Diagnosis, órdenes, presupuestos y cierre de reparaciones.',
     modulos: [
       'plantilla', 'vehiculos', 'diagnosis', 'ordenes', 'presupuestos', 'cerrar_reparacion', 'informe_80',
-      'documentos', 'registro_vin', 'asistente',
+      'documentos', 'registro_vin', 'codigos_obd', 'asistente',
     ],
     alcanceVehiculos: 'todos',
   },
