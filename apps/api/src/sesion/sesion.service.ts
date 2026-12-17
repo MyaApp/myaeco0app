@@ -45,7 +45,8 @@ export class SesionService {
     }
     this.fallos.delete(claveFallos);
     const token = await firmarSesion({ sub: u.id, perfil: u.perfil, nombre: u.nombre }, this.secreto);
-    return { token, usuario: { nombre: u.nombre, perfil: u.perfil } };
+    // El id lo usa la MyaApp para guardar las lecturas pendientes de cada cuenta por separado.
+    return { token, usuario: { id: u.id, nombre: u.nombre, perfil: u.perfil } };
   }
 
   /** Valida el token y que el usuario siga activo; el perfil sale de la base de datos. */

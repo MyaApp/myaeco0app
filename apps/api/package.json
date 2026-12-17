@@ -5,7 +5,7 @@
   "type": "module",
   "description": "API de la Fusión App MYA (NestJS + PostgreSQL)",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').cpSync('contrato', 'dist/contrato', { recursive: true })\"",
     "start": "node dist/main.js",
     "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput & node --watch dist/main.js",
     "usuario:crear": "node dist/crear-usuario.js",
@@ -16,6 +16,7 @@
     "@nestjs/common": "^12.6.0",
     "@nestjs/core": "^12.6.0",
     "@nestjs/platform-express": "^12.6.0",
+    "ajv": "^8.20.0",
     "pg": "^8.23.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"

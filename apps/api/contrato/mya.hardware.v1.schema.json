@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mya.hardware.v1",
+  "title": "Paquete MYA Hardware Bridge v1",
+  "description": "Contrato entre el MYA Bridge (PC del taller) y la Super App MYA v3.5 (🔌 Hardware Center). El Bridge solo PREPARA el paquete; la página es la única que escribe en el ERP. Los campos de lectura son hechos del informe; system_assigned es una propuesta que el técnico confirma. 'interpretation' va siempre vacío desde el Bridge.",
+  "type": "object",
+  "required": ["schema", "session", "source", "vehicle", "diagnostic", "evidence", "validation"],
+  "properties": {
+    "schema": { "const": "mya.hardware.v1" },
+    "session": {
+      "type": "object",
+      "required": ["id", "phase", "captured_at"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^hw-\\d{8}T\\d{6}-[0-9a-f]{8}$", "description": "hw-<AAAAMMDD>T<hhmmss>-<8 primeros hex del SHA-256>; reimportar el mismo archivo da el mismo id." },
+        "phase": { "enum": ["pre_repair", "post_repair", "diagnostic_scan", "live_obd"], "description": "Sale del tipo elegido en la tablet (Pre/Post-Reparación, Escaneo) o es live_obd para el ELM327." },
+        "captured_at": { "type": "string", "description": "Fecha-hora LOCAL con desplazamiento, p. ej. 2026-11-13T10:15:02+01:00. Da el sufijo del id de diagnosis." },
+        "received_at": { "type": "string" },
+        "operator_name": { "type": "string", "description": "Técnico declarado (no autenticado)." },
+        "work_order": { "type": "string", "description": "OT-AAAA-NNNN si se conoce." }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["brand", "transport"],
+      "properties": {
+        "brand": { "type": "string" },
+        "device": { "type": "string" },
+        "interface": { "type": "string" },
+        "transport": { "enum": ["tablet_report_import", "elm327_serial", "elm327_tcp", "elm327_ble", "manual", "ejemplo"] },
+        "report_type": { "enum": ["AllSystemDTC", "Codigodeerror", "FlujodeDatos", "MultipleVIN", "OBD"] },
+        "software_path": { "type": "string", "description": "Valor DIAGPATH del informe Launch." },
+        "parser_version": { "type": "string" },
+        "text_source": { "enum": ["embedded", "ocr", "live"] }
+      }
+    },
+    "vehicle": {
+      "type": "object",
+      "anyOf": [{ "required": ["plate"] }, { "required": ["vin"] }],
+      "properties": {
+        "vin": { "type": "string" },
+        "plate": { "type": "string" },
+        "make": { "type": "string" },
+        "model": { "type": "string" },
+        "year": { "type": ["integer", "null"] },
+        "odometer": {
+          "type": "object",
+          "properties": {
+            "value": { "type": "number" },
+            "unit": { "enum": ["km", "mi"] },
+            "unit_confirmed": { "type": "boolean", "description": "Si unit=mi y es false, la Super App bloquea el guardado hasta que el técnico confirme." }
+          }
+        },
+        "customer_name": { "type": "string" }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["dtcs"],
+      "properties": {
+        "modules": { "type": "array", "items": { "type": "object", "properties": { "name": { "type": "string" }, "status": { "enum": ["ok", "abnormal", "no_response"] } } } },
+        "dtcs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["code"],
+            "properties": {
+              "code": { "type": "string" },
+              "description_raw": { "type": "string", "description": "Texto literal del informe." },
+              "status_raw": { "type": "string", "description": "Literal: Corriente, PRSNT, Memorizado, Historia…" },
+              "status": { "enum": ["presente", "intermitente", "historico", "sin_estado"] },
+              "ecu_reporting": { "type": "string", "description": "Centralita que guarda el código (hecho)." },
+              "system_assigned": { "enum": ["inmovilizador", "turbo", "escape", "combustible", "inyeccion", "encendido", "admision", "refrigeracion", "bateria", "frenos", "transmision", "carroceria", "red_can", "motor"], "description": "Propuesta según la jerarquía v3.2 (14 sistemas del mapa, incluido Motor)." },
+              "assignment_rule": { "type": "string", "description": "keyword:<palabra> | prefix:<P0x/U/B/C> | ecu_testigo" },
+              "assignment_confirmed": { "type": "boolean" }
+            }
+          }
+        },
+        "measurements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "properties": {
+              "name": { "type": "string" }, "value": { "type": "number" }, "unit": { "type": "string" },
+              "expected_min": { "type": ["number", "null"] }, "expected_max": { "type": ["number", "null"] },
+              "pid": { "type": ["string", "null"] }, "ecu_reporting": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "ecu_vins": { "type": "array" }
+      }
+    },
+    "mya_safety": {
+      "type": "object",
+      "description": "Semáforo calculado en el móvil. La Super App lo recalcula con las medidas.",
+      "properties": {
+        "critical": { "type": "boolean" },
+        "level": { "enum": ["rojo", "ambar", "sin_datos", "verde"] },
+        "reasons": { "type": "array", "items": { "type": "string" } },
+        "missing": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "original_report": {
+          "type": "object",
+          "properties": {
+            "filename": { "type": "string" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Huella del PDF original; clave de deduplicación (hwImportaciones/<sha256>)." },
+            "bytes": { "type": "integer" },
+            "stored_at": { "type": "string", "description": "El original NO se sube a la Super App (es pública): queda en el PC del Bridge." }
+          }
+        },
+        "photos": { "type": "array" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "vin_match": { "enum": ["pending", "ok", "mismatch"] },
+        "source_integrity": { "enum": ["pending", "ok", "failed"] },
+        "technician_review": { "enum": ["pending", "done"] },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "interpretation": { "type": "null", "description": "Siempre null desde el Bridge. La IA (MYAasistente) escribe aparte." }
+  }
+}

@@ -217,10 +217,11 @@ Todas están en `mya-rules.ts`.
 | POST | `/alta` (cliente nuevo con el código de su caja del OBD MYA) | público, con freno de intentos |
 | POST | `/codigos/activar` (cliente con cuenta añade otro OBD) | mis_vehiculos |
 | GET · POST | `/codigos` · `/codigos/lote`, `/codigos/vender`, `/codigos/anular` | codigos_obd (CEO y jefe) |
+| POST · GET | `/obd/lecturas` (lecturas de la MyaApp, contrato `mya.hardware.v1` en `apps/api/contrato`) | sesión; al listar, el cliente ve las suyas y el taller todas |
 
 **Base de datos (PostgreSQL 16):**
 
-- Tablas: `vehiculos`, `informes_launch`, `dtcs`, `ordenes_trabajo` (con la columna JSONB `comparacion_dtc`), `presupuestos`, `fotos`, `usuarios` (con `telefono` y `privacidad_aceptada_en`) y `codigos_obd`.
+- Tablas: `vehiculos`, `informes_launch`, `dtcs`, `ordenes_trabajo` (con la columna JSONB `comparacion_dtc`), `presupuestos`, `fotos`, `usuarios` (con `telefono` y `privacidad_aceptada_en`) `codigos_obd` y `lecturas_obd` (clave usuario + id de sesión: un reenvío no duplica).
 - `codigos_obd` guarda solo el SHA-256 y los 4 últimos caracteres de cada código MYA-XXXX-XXXX: el código completo solo se ve al generar el lote. Estados: libre → vendido → activado, o anulado.
 - Los PDF originales del Launch se guardan en disco (`/datos/launch`) con su SHA-256 y no se suben al repositorio.
 
@@ -297,7 +298,7 @@ Todas están en `mya-rules.ts`.
 
 ## 10. Pendiente
 
-- **Alta con el OBD MYA:** el cliente da la matrícula; el VIN lo confirma el taller y entonces se une a `vehiculos` (no se une por matrícula para que nadie reclame un coche ajeno). La MyaApp móvil aún apunta a su propio servidor y hay que pasarla a esta API.
+- **Alta con el OBD MYA:** el cliente da la matrícula; el VIN lo confirma el taller y entonces se une a `vehiculos` (no se une por matrícula para que nadie reclame un coche ajeno). La MyaApp móvil ya usa esta API (`EXPO_PUBLIC_API_URL` = URL de mya-api + /api); falta una pantalla web para que el taller vea las lecturas recibidas.
 
 - **Score de Salud:** dirección debe validar la fórmula MYA-HS v1 y confirmar qué sistemas cuentan como «seguridad» y «motor».
 - **Cliente y flotas:**
