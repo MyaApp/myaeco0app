@@ -15,7 +15,7 @@ db/seed         Semillas SQL generadas desde datos/casos (node db/seed/generar.m
 datos/casos     Expedientes reales en JSON (fuente: informes Launch y técnicos)
 ```
 
-Las reglas de negocio viven **solo** en `packages/core/src/mya-rules.ts`. Los agentes siguen los [prompts maestros v2.1](docs/agentes/MYA-4-prompts-maestros-v2.1.md). La API y la web las importan; no se copian números a mano.
+Las reglas de negocio viven **solo** en `packages/core/src/mya-rules.ts`. Los agentes siguen los [prompts maestros v2.1](docs/agentes/MYA-4-prompts-maestros-v2.1.md). La API y la web las importan; no se copian números a mano. Los 8 agentes de IA de MYA están en [docs/agentes/AGENTES-IA.md](docs/agentes/AGENTES-IA.md) (definiciones en `.claude/agents/`).
 
 ## Arrancar en local
 
