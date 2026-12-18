@@ -7,8 +7,8 @@ import { COOKIE_SESION, PERFILES, verificarSesion } from '@mya/core';
  * en cada llamada, así que esto protege las páginas; los datos los protege la API.
  */
 // /activar es la página del QR de la caja del OBD MYA: la abre el cliente antes de tener cuenta.
-// /privacidad la enlazan la pantalla «Crear cuenta» de la app y la ficha de Google Play.
-const PUBLICAS = new Set(['/entrar', '/sin-conexion', '/activar', '/privacidad']);
+// /privacidad y /borrar-cuenta las enlazan la app y la ficha de Google Play (la segunda pide la contraseña).
+const PUBLICAS = new Set(['/entrar', '/sin-conexion', '/activar', '/privacidad', '/borrar-cuenta']);
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

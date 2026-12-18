@@ -206,6 +206,16 @@ export const REGLAS = {
     /** Intentos fallidos con códigos por IP antes de esperar (las cuentas nuevas no tienen otro freno). */
     "intentos_max": 10,
     "ventana_minutos": 15
+  },
+  /**
+   * Borrado de la cuenta por el propio usuario (18/12/2026; lo exige Google Play y el RGPD art. 17).
+   * Solo las cuentas de cliente: las del personal y las de flotas las gestiona Dirección.
+   * Se borran la cuenta y sus lecturas del OBD; la caja que activó queda anulada (no se puede reutilizar)
+   * y sin datos de la persona. Órdenes, informes y facturas del taller se conservan por obligación legal.
+   */
+  "cuentas": {
+    "borrado_propio": ["cliente"],
+    "estado_codigo_tras_borrar": "anulado"
   }
 } as const;
 

@@ -98,7 +98,7 @@ export default function Privacidad() {
         <h2>6. Tus derechos</h2>
         <p>
           Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad de tus datos, y retirar un consentimiento en cualquier momento,
-          escribiendo {email ? <>a <a href={`mailto:${email}`}>{email}</a></> : 'al contacto de privacidad [PENDIENTE]'}. Para borrar tu cuenta basta con pedirlo ahí desde el correo con el que te registraste. Te contestamos en un mes como máximo.
+          escribiendo {email ? <>a <a href={`mailto:${email}`}>{email}</a></> : 'al contacto de privacidad [PENDIENTE]'}. Tu cuenta la puedes borrar tú mismo desde la MyaApp o en <a href="/borrar-cuenta">esta página</a>. Te contestamos en un mes como máximo.
         </p>
         <p>
           Si crees que no hemos atendido bien tu petición, puedes reclamar ante la <b>Agencia Española de Protección de Datos</b> (aepd.es).

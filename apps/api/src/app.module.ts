@@ -3,6 +3,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ActivacionController } from './activacion/activacion.controller.js';
 import { ActivacionService } from './activacion/activacion.service.js';
 import { CodigosRepositorio } from './activacion/codigos.repositorio.js';
+import { CuentaController } from './cuenta/cuenta.controller.js';
+import { CuentaService } from './cuenta/cuenta.service.js';
 import { LecturasController } from './obd/lecturas.controller.js';
 import { LecturasRepositorio } from './obd/lecturas.repositorio.js';
 import { AsistenteController } from './asistente/asistente.controller.js';
@@ -25,7 +27,7 @@ import { VehiculosController } from './vehiculos/vehiculos.controller.js';
 import { VehiculosRepositorio } from './vehiculos/vehiculos.repositorio.js';
 
 @Module({
-  controllers: [PerfilesController, SesionController, SaludController, PresupuestosController, VehiculosController, LaunchController, AsistenteController, OrdenesController, ActivacionController, LecturasController],
+  controllers: [PerfilesController, SesionController, SaludController, PresupuestosController, VehiculosController, LaunchController, AsistenteController, OrdenesController, ActivacionController, LecturasController, CuentaController],
   providers: [
     BaseDatosService,
     UsuariosRepositorio,
@@ -39,6 +41,7 @@ import { VehiculosRepositorio } from './vehiculos/vehiculos.repositorio.js';
     CodigosRepositorio,
     ActivacionService,
     LecturasRepositorio,
+    CuentaService,
     { provide: APP_GUARD, useClass: PerfilGuard },
   ],
 })

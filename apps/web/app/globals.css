@@ -355,6 +355,8 @@ kbd { font-family: var(--f-mono); font-size: 0.78em; border: 1px solid var(--mya
 .privacidad { max-width: 760px; line-height: 1.6; }
 .privacidad ul { padding-left: 1.2rem; }
 .privacidad a { color: var(--mya-azul); }
+/* Rojo: solo para acciones de peligro (canon §2). */
+.boton.boton-peligro { background: var(--mya-rojo); color: #fff; }
 .codigo-caja { font-family: var(--f-mono); font-size: clamp(1.4rem, 6vw, 2rem); font-weight: 600; color: var(--mya-lima); letter-spacing: 0.06em; margin: 0.2rem 0 0.4rem; }
 .activar-pasos { margin: 1.4rem 0; line-height: 1.6; }
 .activar-botones { display: grid; gap: 0.6rem; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REGLAS, esActivable, formatearCodigo, normalizarCodigo, normalizarMatricula, puede } from './index.js';
+import { REGLAS, esActivable, formatearCodigo, normalizarCodigo, normalizarMatricula, puede, puedeBorrarSuCuenta } from './index.js';
 
 describe('códigos de activación del OBD MYA', () => {
   it('acepta lo que teclea el cliente y lo deja en la forma de la caja', () => {
@@ -52,5 +52,12 @@ describe('códigos de activación del OBD MYA', () => {
     expect(puede('practicas', 'lecturas_obd')).toBe(true);
     expect(puede('gestoria', 'lecturas_obd')).toBe(false);
     expect(puede('flotas', 'lecturas_obd')).toBe(false);
+  });
+
+  it('solo un cliente puede borrar su propia cuenta; la caja queda anulada', () => {
+    expect(puedeBorrarSuCuenta('cliente')).toBe(true);
+    for (const p of ['ceo', 'jefe', 'practicas', 'flotas', 'gestoria', 'desconocido']) expect(puedeBorrarSuCuenta(p)).toBe(false);
+    expect(REGLAS.cuentas.estado_codigo_tras_borrar).toBe('anulado');
+    expect(esActivable(REGLAS.cuentas.estado_codigo_tras_borrar)).toBe(false);
   });
 });

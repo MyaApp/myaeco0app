@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { esActivable, type EstadoCodigo } from '@mya/core';
+import { esActivable, REGLAS, type EstadoCodigo } from '@mya/core';
 import { BaseDatosService } from '../base-datos/base-datos.service.js';
 import { cifrarClave } from '../sesion/claves.js';
 import { UsuariosRepositorio } from '../sesion/usuarios.repositorio.js';
@@ -161,6 +161,13 @@ export class CodigosRepositorio {
       throw e;
     } finally {
       cliente.release();
+    }
+  }
+
+  /** Solo modo sin base de datos: las cajas del usuario borrado quedan anuladas y sin sus datos. */
+  olvidarUsuarioEnMemoria(usuarioId: string): void {
+    for (const f of this.memoria.values()) {
+      if (f.usuarioId === usuarioId) Object.assign(f, { estado: REGLAS.cuentas.estado_codigo_tras_borrar, usuarioId: null, matricula: null });
     }
   }
 

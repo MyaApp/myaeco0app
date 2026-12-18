@@ -18,6 +18,7 @@ const COLUMNAS = 'id::text AS id, email, nombre, perfil, clave_hash AS "claveHas
 export class UsuariosRepositorio implements OnApplicationBootstrap {
   private readonly logger = new Logger('Usuarios');
   private readonly memoria = new Map<string, Usuario>();
+  private ultimoId = 0;
 
   constructor(private readonly db: BaseDatosService) {}
 
@@ -54,13 +55,19 @@ export class UsuariosRepositorio implements OnApplicationBootstrap {
     return rows[0] ?? null;
   }
 
+  /** Solo modo sin base de datos: con Postgres el borrado va en la transacción de CuentaService. */
+  olvidarEnMemoria(id: string): void {
+    this.memoria.delete(id);
+  }
+
   async crear(d: { email: string; nombre: string; perfil: PerfilId; clave: string }): Promise<Usuario> {
     if (!esPerfil(d.perfil)) throw new Error(`Perfil no válido: ${d.perfil}`);
     const email = d.email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Correo no válido.');
     const claveHash = await cifrarClave(d.clave);
     if (!this.db.pool) {
-      const u: Usuario = { id: String(this.memoria.size + 1), email, nombre: d.nombre, perfil: d.perfil, claveHash, activo: true };
+      // Contador propio y no size + 1: tras borrar una cuenta, size baja y se repetiría un id.
+      const u: Usuario = { id: String(++this.ultimoId), email, nombre: d.nombre, perfil: d.perfil, claveHash, activo: true };
       this.memoria.set(u.id, u);
       return u;
     }

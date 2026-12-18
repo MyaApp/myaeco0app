@@ -32,6 +32,11 @@ export class LecturasRepositorio {
     private readonly usuarios: UsuariosRepositorio,
   ) {}
 
+  /** Solo modo sin base de datos: borra las lecturas del usuario. */
+  olvidarUsuarioEnMemoria(usuarioId: string): void {
+    for (const [clave, l] of this.memoria) if (l.usuarioId === usuarioId) this.memoria.delete(clave);
+  }
+
   /** Devuelve true si es nueva; false si esa lectura de ese usuario ya estaba (reenvío). */
   async guardar(l: NuevaLectura): Promise<boolean> {
     if (!this.db.pool) {

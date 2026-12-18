@@ -43,3 +43,8 @@ export function normalizarMatricula(entrada: unknown): string | null {
 export function esActivable(estado: string): boolean {
   return (A.activables as readonly string[]).includes(estado);
 }
+
+/** ¿Puede este perfil borrar su propia cuenta? Solo clientes (ver REGLAS.cuentas). */
+export function puedeBorrarSuCuenta(perfil: string): boolean {
+  return (REGLAS.cuentas.borrado_propio as readonly string[]).includes(perfil);
+}
