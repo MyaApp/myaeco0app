@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { REGLAS, type EstadoCodigo } from '@mya/core';
 import { api, ErrorApi } from './api';
+import { PegatinasQr } from './PegatinasQr';
 
 interface Codigo {
   sufijo: string;
@@ -119,6 +120,15 @@ function NuevoLote({ alCrear }: { alCrear: (lote: string) => void }) {
 
   const csv = hecho ? ['codigo,qr', ...hecho.codigos.map((c) => `${c},${enlaceQr(c)}`)].join('\n') : '';
 
+  const [pegatinas, setPegatinas] = useState(false);
+
+  /** Imprime solo la hoja de pegatinas: el resto de la página se oculta mientras dura la impresión. */
+  function imprimir() {
+    document.body.classList.add('imprimiendo-pegatinas');
+    addEventListener('afterprint', () => document.body.classList.remove('imprimiendo-pegatinas'), { once: true });
+    print();
+  }
+
   function descargar() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `codigos-obd-${hecho?.lote}.csv` });
@@ -145,9 +155,19 @@ function NuevoLote({ alCrear }: { alCrear: (lote: string) => void }) {
             después solo se verán sus 4 últimos caracteres.
           </p>
           <div className="ot-acciones">
-            <button type="button" className="boton" onClick={descargar}>Descargar CSV</button>
+            <button type="button" className="boton" onClick={() => setPegatinas(true)}>Ver pegatinas con QR</button>
+            <button type="button" className="boton-quitar" onClick={descargar}>Descargar CSV</button>
             <button type="button" className="boton-quitar" onClick={() => navigator.clipboard.writeText(csv)}>Copiar</button>
           </div>
+          {pegatinas && (
+            <>
+              <div className="ot-acciones">
+                <button type="button" className="boton" onClick={imprimir}>Imprimir o guardar en PDF</button>
+              </div>
+              <p className="fuente">Hoja A4 de 3 × 7 etiquetas (63,5 × 38,1 mm, formato Avery L7160). En el diálogo, margen «Ninguno» y escala 100 %.</p>
+              <PegatinasQr lote={hecho.lote} codigos={hecho.codigos} enlace={enlaceQr} />
+            </>
+          )}
           <p className="mono" style={{ fontSize: '0.85rem', wordBreak: 'break-all' }}>{hecho.codigos.slice(0, 3).join(' · ')}{hecho.codigos.length > 3 ? ' · …' : ''}</p>
         </div>
       )}

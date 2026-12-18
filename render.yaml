@@ -67,3 +67,9 @@ services:
         sync: false # opcional: enlace de la MyaApp en Google Play para la página del QR (/activar); vacío = ficha del paquete
       - key: TIENDA_IOS
         sync: false # opcional: enlace del App Store; vacío = «llegará pronto»
+      - key: PRIVACIDAD_NIF
+        sync: false # NIF de MYAeco0mission S.L. para /privacidad; vacío = [PENDIENTE]
+      - key: PRIVACIDAD_DOMICILIO
+        sync: false # domicilio social completo para /privacidad
+      - key: PRIVACIDAD_EMAIL
+        sync: false # correo para ejercer los derechos de privacidad

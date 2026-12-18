@@ -119,6 +119,38 @@ input:focus, select:focus { outline: 2px solid var(--mya-azul); outline-offset: 
   .cabecera { position: static; background: #fff; }
 }
 
+/* ── Pegatinas QR del OBD MYA (A4, 3 × 7 de 63,5 × 38,1 mm, formato Avery L7160) ── */
+.vista-pegatinas { margin-top: 0.8rem; max-height: 60vh; overflow: auto; }
+.hoja-pegatinas {
+  display: grid; grid-template-columns: repeat(3, 63.5mm); grid-template-rows: repeat(7, 38.1mm); column-gap: 2.5mm;
+  width: fit-content; margin-bottom: 0.8rem; background: #fff; padding: 4mm; border-radius: 8px;
+}
+.hoja-impresion { display: none; }
+.pegatina {
+  display: flex; align-items: center; gap: 2mm; padding: 2mm 3mm; box-sizing: border-box;
+  background: #fff; color: #040911; border: 1px dashed #c9d2d9; overflow: hidden; break-inside: avoid;
+}
+.pegatina-qr { flex: 0 0 31mm; height: 31mm; }
+.pegatina-qr svg { width: 100%; height: 100%; display: block; }
+.pegatina-texto { min-width: 0; display: grid; gap: 0.6mm; }
+.pegatina-emblema { height: 8mm; width: auto; }
+.pegatina-titulo { margin: 0; font-family: var(--f-titular); font-size: 8pt; letter-spacing: 0.04em; color: #1e9be0; }
+.pegatina-codigo { margin: 0; font-family: var(--f-mono); font-weight: 600; font-size: 8.5pt; color: #040911; white-space: nowrap; }
+.pegatina-pie { margin: 0; font-family: var(--f-texto); font-size: 6pt; line-height: 1.2; color: #3a4a57; }
+
+/* Página con nombre: el margen 0 solo afecta a las hojas de pegatinas, no al resto de impresiones de la web. */
+@page pegatinas { size: A4; margin: 0; }
+@media print {
+  body.imprimiendo-pegatinas > :not(.hoja-impresion) { display: none !important; }
+  body.imprimiendo-pegatinas .hoja-impresion { display: block; }
+  .hoja-impresion .hoja-pegatinas {
+    page: pegatinas; break-after: page; margin: 0; padding: 15.15mm 7.2mm 0; border-radius: 0;
+    width: 210mm; height: 297mm; box-sizing: border-box;
+  }
+  .hoja-impresion .hoja-pegatinas:last-child { break-after: auto; }
+  .hoja-impresion .pegatina { border: none; }
+}
+
 /* ── Expediente de vehículo ───────────────────────────── */
 .seccion { margin: 2.2rem 0; }
 .seccion > h2 { font-size: 1.35rem; }
@@ -320,6 +352,9 @@ kbd { font-family: var(--f-mono); font-size: 0.78em; border: 1px solid var(--mya
 
 /* ── Alta con el OBD-II MYA: página del QR (/activar) y panel de códigos (/taller/codigos) ── */
 .activar { max-width: 640px; }
+.privacidad { max-width: 760px; line-height: 1.6; }
+.privacidad ul { padding-left: 1.2rem; }
+.privacidad a { color: var(--mya-azul); }
 .codigo-caja { font-family: var(--f-mono); font-size: clamp(1.4rem, 6vw, 2rem); font-weight: 600; color: var(--mya-lima); letter-spacing: 0.06em; margin: 0.2rem 0 0.4rem; }
 .activar-pasos { margin: 1.4rem 0; line-height: 1.6; }
 .activar-botones { display: grid; gap: 0.6rem; }
