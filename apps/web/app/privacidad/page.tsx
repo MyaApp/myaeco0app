@@ -17,8 +17,11 @@ const FECHA = '18 de diciembre de 2026';
  * Es la página que enlazan la pantalla «Crear cuenta» de la app y la ficha de Google Play.
  * Lo que aún no existe (NIF, domicilio, correo) sale como [PENDIENTE] hasta que se ponga en Render:
  * PRIVACIDAD_NIF, PRIVACIDAD_DOMICILIO y PRIVACIDAD_EMAIL. Revisar con la gestoría antes de publicar la app.
+ * PRIVACIDAD_RESPONSABLE sustituye a la S.L. mientras se constituye (la app se publica a nombre del promotor);
+ * vacía, el responsable es la sociedad.
  */
 export default function Privacidad() {
+  const responsable = process.env.PRIVACIDAD_RESPONSABLE?.trim() || 'MYAeco0mission S.L.';
   const nif = process.env.PRIVACIDAD_NIF?.trim() || '[PENDIENTE]';
   const domicilio = process.env.PRIVACIDAD_DOMICILIO?.trim() || 'Aldaia (Valencia) · [PENDIENTE: dirección completa]';
   const email = process.env.PRIVACIDAD_EMAIL?.trim() || '';
@@ -34,7 +37,7 @@ export default function Privacidad() {
       <section className="seccion">
         <h2>1. Quién es el responsable</h2>
         <ul>
-          <li><b>MYAeco0mission S.L.</b> (en constitución) · marca comercial MYA Energy Systems</li>
+          <li><b>{responsable}</b> · marca comercial MYA Energy Systems</li>
           <li>NIF: <span className="mono">{nif}</span></li>
           <li>Domicilio: {domicilio}</li>
           <li>Contacto para privacidad: {email ? <a href={`mailto:${email}`}>{email}</a> : '[PENDIENTE]'}</li>
